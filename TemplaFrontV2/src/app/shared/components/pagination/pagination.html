@@ -1,0 +1,52 @@
+@if (totalItems() > 0) {
+  <nav
+    [attr.aria-label]="navigationLabel()"
+    class="flex flex-wrap items-center justify-between gap-4 py-4 font-body"
+  >
+    <p role="status" class="text-xs text-muted">
+      Showing {{ firstItem() }}–{{ lastItem() }} of {{ totalItems() }} {{ itemLabel() }}
+    </p>
+    <div class="flex flex-wrap items-center gap-1">
+      <button
+        type="button"
+        (click)="select(currentPage() - 1)"
+        [disabled]="currentPage() <= 0"
+        class="min-h-10 cursor-pointer rounded-none border border-muted/20 bg-transparent px-3 text-xs text-deep hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        Previous
+      </button>
+      @for (page of pages(); track page) {
+        @if (page === 'start-gap' || page === 'end-gap') {
+          <span
+            aria-hidden="true"
+            class="flex min-h-10 min-w-5 items-center justify-center text-xs text-muted"
+            >…</span
+          >
+        } @else {
+          <button
+            type="button"
+            (click)="select(page)"
+            [attr.aria-label]="'Page ' + (page + 1)"
+            [attr.aria-current]="page === currentPage() ? 'page' : null"
+            [class]="
+              page === currentPage()
+                ? 'border-primary bg-primary text-white'
+                : 'border-muted/20 bg-surface text-deep hover:bg-primary/5'
+            "
+            class="min-h-10 min-w-10 cursor-pointer rounded-none border px-2 text-xs tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {{ page + 1 }}
+          </button>
+        }
+      }
+      <button
+        type="button"
+        (click)="select(currentPage() + 1)"
+        [disabled]="currentPage() + 1 >= totalPages()"
+        class="min-h-10 cursor-pointer rounded-none border border-muted/20 bg-transparent px-3 text-xs text-deep hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        Next
+      </button>
+    </div>
+  </nav>
+}

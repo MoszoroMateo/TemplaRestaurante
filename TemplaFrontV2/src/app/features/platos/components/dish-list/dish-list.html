@@ -301,46 +301,15 @@
           </article>
         }
       </div>
-      <nav
-        aria-label="Dish pagination"
-        class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-muted/15 pt-5"
-      >
-        <p role="status" class="text-xs text-muted">
-          Showing {{ firstResult() }}–{{ lastResult() }} of {{ catalogue.totalElements() }} dishes
-        </p>
-        <div class="flex flex-wrap items-center gap-1">
-          <button
-            type="button"
-            (click)="catalogue.goToPage(catalogue.filters().page - 1)"
-            [disabled]="catalogue.filters().page === 0"
-            class="min-h-10 cursor-pointer border border-muted/20 px-3 text-xs text-deep hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            Previous
-          </button>
-          @for (page of visiblePages(); track page) {
-            <button
-              type="button"
-              (click)="catalogue.goToPage(page)"
-              [attr.aria-label]="'Page ' + (page + 1)"
-              [attr.aria-current]="page === catalogue.filters().page ? 'page' : null"
-              [class]="
-                page === catalogue.filters().page ? 'bg-deep text-white' : 'bg-surface text-deep'
-              "
-              class="min-h-10 min-w-10 cursor-pointer border border-muted/20 px-2 text-xs focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              {{ page + 1 }}
-            </button>
-          }
-          <button
-            type="button"
-            (click)="catalogue.goToPage(catalogue.filters().page + 1)"
-            [disabled]="catalogue.filters().page + 1 >= catalogue.totalPages()"
-            class="min-h-10 cursor-pointer border border-muted/20 px-3 text-xs text-deep hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            Next
-          </button>
-        </div>
-      </nav>
+      <app-pagination
+        class="mt-5 border-t border-muted/15"
+        navigationLabel="Dish pagination"
+        itemLabel="dishes"
+        [totalItems]="catalogue.totalElements()"
+        [pageSize]="catalogue.filters().size"
+        [currentPage]="catalogue.filters().page"
+        (pageChange)="catalogue.goToPage($event)"
+      />
     }
   </section>
 </div>

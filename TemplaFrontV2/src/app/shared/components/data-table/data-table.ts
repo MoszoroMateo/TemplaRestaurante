@@ -1,5 +1,6 @@
 import { Component, input, output, TemplateRef, ContentChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PaginationComponent } from '../pagination/pagination';
 import { minimumLoading } from '../../loading/minimum-loading';
 
 export interface ColumnDef {
@@ -18,7 +19,7 @@ export interface BadgeEntry {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PaginationComponent],
   templateUrl: './data-table.html',
 })
 export class DataTableComponent<T extends { [key: string]: any }> {
@@ -61,7 +62,6 @@ export class DataTableComponent<T extends { [key: string]: any }> {
   @ContentChild(TemplateRef) actionsTemplate?: TemplateRef<any>;
 
   // ── Helpers ──
-  protected Math = Math;
 
   protected getBadge(colKey: string, value: any): BadgeEntry | null {
     return this.badgeMaps()[colKey]?.[value] ?? null;
@@ -69,39 +69,6 @@ export class DataTableComponent<T extends { [key: string]: any }> {
 
   protected onAction(action: string, row: T): void {
     this.actionClick.emit({ action, row });
-  }
-
-  protected changePage(page: number): void {
-    if (page < 0 || page >= this.totalPages()) return;
-    this.pageChange.emit(page);
-  }
-
-  protected totalPages = (): number => Math.ceil(this.totalItems() / this.pageSize()) || 1;
-
-  /** Returns page numbers with ellipsis for large pagination */
-  protected paginationPages(): (number | null)[] {
-    const total = this.totalPages();
-    const current = this.currentPage();
-    const pages: (number | null)[] = [];
-
-    if (total <= 7) {
-      for (let i = 0; i < total; i++) pages.push(i);
-    } else if (current < 4) {
-      pages.push(0, 1, 2, 3, 4);
-      pages.push(null);
-      pages.push(total - 1);
-    } else if (current > total - 5) {
-      pages.push(0);
-      pages.push(null);
-      for (let i = total - 5; i < total; i++) pages.push(i);
-    } else {
-      pages.push(0);
-      pages.push(null);
-      pages.push(current - 1, current, current + 1);
-      pages.push(null);
-      pages.push(total - 1);
-    }
-    return pages;
   }
 
   /** Number of the first visible item for the index column */

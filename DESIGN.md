@@ -162,7 +162,7 @@ Generic, typed table component accepting `ColumnDef[]` and `T[]`. Supports:
 - **Custom renderers**: `cellRenderers` and `cellPrefixes` per column
 - **Skeleton loading**: 5-row skeleton with `motion-safe:animate-pulse`
 - **Minimum loading time**: catalogue screens share `minimumLoading` between KPIs and results, with a minimum of 850ms measured from request start. Their tables use `[minLoadingMs]="0"` to avoid a second delay; standalone tables may supply their own minimum.
-- **Pagination**: 0-indexed, with ellipsis-based page navigation, prev/next buttons
+- **Pagination**: Use the shared `app-pagination` for tables and dish cards. Its API is 0-indexed; visible page numbers start at 1. Use 40px square numbered buttons, 4px gaps, full `Previous` / `Next` labels, and terracotta `bg-primary text-white` for the current page. Large catalogues include first/last pages and ellipses. A single page still displays both disabled navigation buttons; empty results have no pager. Mark the current button with `aria-current="page"` and retain visible keyboard focus.
 - **Empty state**: Icon + configurable message (supports HTML via `innerHTML`)
 - **Row actions**: Content-projected `ng-template` with `let-persona` context
 - **Destructive actions**: Deactivation/unavailability uses error red. Removal is only offered for inactive/unavailable records; handlers enforce the same restriction before opening confirmation.

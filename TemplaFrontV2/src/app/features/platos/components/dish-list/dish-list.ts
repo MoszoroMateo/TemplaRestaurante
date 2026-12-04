@@ -20,6 +20,7 @@ import {
   LucideBan,
 } from '@lucide/angular';
 import Swal from 'sweetalert2';
+import { PaginationComponent } from '../../../../shared/components/pagination/pagination';
 import { minimumLoading } from '../../../../shared/loading/minimum-loading';
 import { KpiCardComponent } from '../../../../shared/components/kpi-card/kpi-card';
 import { DishService, dishErrorMessage } from '../../services/dish.service';
@@ -36,6 +37,7 @@ import { ProductoDTO, UnidadMedida } from '../../../productos/models/producto.mo
   imports: [
     ReactiveFormsModule,
     KpiCardComponent,
+    PaginationComponent,
     DishModalComponent,
     FilterGroupComponent,
     LucideUtensilsCrossed,
@@ -89,23 +91,6 @@ export class DishListComponent implements OnInit {
   protected readonly ingredientMap = computed(
     () => new Map(this.ingredients().map((product) => [product.id, product])),
   );
-  protected readonly visiblePages = computed(() => {
-    const total = this.catalogue.totalPages();
-    const first = Math.max(0, Math.min(this.catalogue.filters().page - 2, total - 5));
-    return Array.from({ length: Math.min(total, 5) }, (_, index) => first + index);
-  });
-  protected readonly firstResult = computed(() =>
-    this.catalogue.totalElements()
-      ? this.catalogue.filters().page * this.catalogue.filters().size + 1
-      : 0,
-  );
-  protected readonly lastResult = computed(() =>
-    Math.min(
-      (this.catalogue.filters().page + 1) * this.catalogue.filters().size,
-      this.catalogue.totalElements(),
-    ),
-  );
-
   constructor() {
     this.destroyRef.onDestroy(() => (this.destroyed = true));
     this.search.valueChanges
