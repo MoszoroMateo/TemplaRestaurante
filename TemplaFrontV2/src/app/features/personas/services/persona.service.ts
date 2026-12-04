@@ -1,8 +1,16 @@
 import { inject, Injectable, signal, computed } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap, map } from 'rxjs';
+import { Observable, tap, map, finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Persona, PostPersonaDto, FiltroPersona, Page } from '../models/persona.model';
+
+export interface PersonaStats {
+  total: number;
+  activos: number;
+  inactivos: number;
+  staff: number;
+  clients: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class PersonaService {
@@ -19,15 +27,24 @@ export class PersonaService {
   readonly personas = computed(() => this.personasState());
   readonly pageInfo = computed(() => this.pageInfoState());
   readonly isLoading = computed(() => this.loadingState());
+  readonly stats = signal<PersonaStats | null>(null);
+  readonly statsLoading = signal(false);
+
+  loadStats(): void {
+    this.statsLoading.set(true);
+    this.http
+      .get<PersonaStats>(`${this.API_URL}/stats`)
+      .pipe(finalize(() => this.statsLoading.set(false)))
+      .subscribe({ next: (stats) => this.stats.set(stats), error: () => this.stats.set(null) });
+  }
 
   // ── Load (initial) ──
   loadPersonas(): void {
     this.loadingState.set(true);
-    const params = new HttpParams()
-      .set('page', '0')
-      .set('size', '10');
+    const params = new HttpParams().set('page', '0').set('size', '10');
 
-    this.http.get<Page<Persona>>(`${this.API_URL}/personas`, { params })
+    this.http
+      .get<Page<Persona>>(`${this.API_URL}/personas`, { params })
       .pipe(tap({ finalize: () => this.loadingState.set(false) }))
       .subscribe({
         next: (page) => {
@@ -62,7 +79,8 @@ export class PersonaService {
       params = params.set('estado', 'BAJA');
     }
 
-    this.http.get<Page<Persona>>(`${this.API_URL}/personas/filtrar`, { params })
+    this.http
+      .get<Page<Persona>>(`${this.API_URL}/personas/filtrar`, { params })
       .pipe(tap({ finalize: () => this.loadingState.set(false) }))
       .subscribe({
         next: (page) => {
@@ -81,50 +99,55 @@ export class PersonaService {
 
   crear(dto: PostPersonaDto): Observable<Persona> {
     this.loadingState.set(true);
-    return this.http.post<Persona>(`${this.API_URL}/crear`, dto)
+    return this.http
+      .post<Persona>(`${this.API_URL}/crear`, dto)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   actualizar(persona: Persona): Observable<Persona> {
     this.loadingState.set(true);
-    return this.http.put<Persona>(`${this.API_URL}/actualizar`, persona)
+    return this.http
+      .put<Persona>(`${this.API_URL}/actualizar`, persona)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   eliminar(id: number): Observable<void> {
     this.loadingState.set(true);
-    return this.http.delete<void>(`${this.API_URL}/baja/${id}`)
+    return this.http
+      .delete<void>(`${this.API_URL}/baja/${id}`)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   activar(persona: Persona): Observable<Persona> {
     this.loadingState.set(true);
     const body = { ...persona, fechaBaja: null };
-    return this.http.put<Persona>(`${this.API_URL}/actualizar`, body)
+    return this.http
+      .put<Persona>(`${this.API_URL}/actualizar`, body)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   desactivar(persona: Persona): Observable<Persona> {
     this.loadingState.set(true);
     const body = { ...persona, fechaBaja: new Date().toISOString() };
-    return this.http.put<Persona>(`${this.API_URL}/actualizar`, body)
+    return this.http
+      .put<Persona>(`${this.API_URL}/actualizar`, body)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   eliminarPermanente(id: number): Observable<void> {
     this.loadingState.set(true);
-    return this.http.delete<void>(`${this.API_URL}/${id}`)
+    return this.http
+      .delete<void>(`${this.API_URL}/${id}`)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   /** Fetch personas that have no linked user account (for usuarios modal dropdown).
    *  Does NOT touch loadingState — called from a different feature context. */
   obtenerPersonasSinUsuario(): Observable<Persona[]> {
-    const params = new HttpParams()
-      .set('page', '0')
-      .set('size', '1000');
+    const params = new HttpParams().set('page', '0').set('size', '1000');
 
-    return this.http.get<Page<Persona>>(`${this.API_URL}/personas/sin-usuario`, { params })
-      .pipe(map(page => page.content));
+    return this.http
+      .get<Page<Persona>>(`${this.API_URL}/personas/sin-usuario`, { params })
+      .pipe(map((page) => page.content));
   }
 }

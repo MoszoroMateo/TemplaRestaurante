@@ -14,6 +14,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface PersonaRepository extends JpaRepository<PersonaEntity, Integer>, JpaSpecificationExecutor<PersonaEntity> {
     @Query("""
+        SELECT count(p) AS total,
+          coalesce(sum(CASE WHEN p.fechaBaja IS NULL THEN 1 ELSE 0 END), 0) AS activos,
+          coalesce(sum(CASE WHEN p.fechaBaja IS NOT NULL THEN 1 ELSE 0 END), 0) AS inactivos,
+          coalesce(sum(CASE WHEN p.tipoPersona = Templa.Tesis.App.Enums.TipoPersona.PERSONAL THEN 1 ELSE 0 END), 0) AS staff,
+          coalesce(sum(CASE WHEN p.tipoPersona = Templa.Tesis.App.Enums.TipoPersona.CLIENTE THEN 1 ELSE 0 END), 0) AS clients
+        FROM PersonaEntity p
+        """)
+    Templa.Tesis.App.dtos.PersonaStatsDTO catalogueStats();
+
+    @Query("""
     SELECT p FROM PersonaEntity p 
     WHERE (:estado IS NULL OR :estado = 'TODOS' OR 
            (:estado = 'ACTIVOS' AND p.fechaBaja IS NULL) OR 

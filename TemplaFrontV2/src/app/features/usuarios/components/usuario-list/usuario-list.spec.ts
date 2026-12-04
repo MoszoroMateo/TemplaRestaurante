@@ -12,20 +12,47 @@ describe('UsuarioListComponent', () => {
   let httpMock: HttpTestingController;
 
   const mockUsers: UsuarioDTO[] = [
-    { id: 1, username: 'admin', rolUsuario: RolUsuario.ADMINISTRADOR, activo: true, personaNombre: 'Admin User' },
-    { id: 2, username: 'mozo1', rolUsuario: RolUsuario.MOZO, activo: true, personaNombre: 'Mozo Uno' },
-    { id: 3, username: 'cocina1', rolUsuario: RolUsuario.COCINA, activo: true, personaNombre: null },
-    { id: 4, username: 'encargado', rolUsuario: RolUsuario.ENCARGADO, activo: false, personaNombre: 'Encargado' },
-    { id: 5, username: 'cocina2', rolUsuario: RolUsuario.COCINA, activo: true, personaNombre: 'Cocina Dos' },
+    {
+      id: 1,
+      username: 'admin',
+      rolUsuario: RolUsuario.ADMINISTRADOR,
+      activo: true,
+      personaNombre: 'Admin User',
+    },
+    {
+      id: 2,
+      username: 'mozo1',
+      rolUsuario: RolUsuario.MOZO,
+      activo: true,
+      personaNombre: 'Mozo Uno',
+    },
+    {
+      id: 3,
+      username: 'cocina1',
+      rolUsuario: RolUsuario.COCINA,
+      activo: true,
+      personaNombre: null,
+    },
+    {
+      id: 4,
+      username: 'encargado',
+      rolUsuario: RolUsuario.ENCARGADO,
+      activo: false,
+      personaNombre: 'Encargado',
+    },
+    {
+      id: 5,
+      username: 'cocina2',
+      rolUsuario: RolUsuario.COCINA,
+      activo: true,
+      personaNombre: 'Cocina Dos',
+    },
   ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UsuarioListComponent],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     service = TestBed.inject(UserService);
@@ -33,7 +60,10 @@ describe('UsuarioListComponent', () => {
   });
 
   afterEach(() => {
+    for (const request of httpMock.match((r) => r.url.endsWith('/personas/sin-usuario')))
+      request.flush({ content: [] });
     httpMock.verify();
+    vi.restoreAllMocks();
   });
 
   function createComponent(): void {
@@ -124,11 +154,13 @@ describe('UsuarioListComponent', () => {
   // ── cellPrefixes (avatar initials) ──
 
   it('should compute initials from username when personaNombre is null', () => {
+    createComponent();
     const prefix = component.getInitials(mockUsers[2]); // cocina1, personaNombre: null
     expect(prefix).toBe('C');
   });
 
   it('should compute initials from personaNombre first letter', () => {
+    createComponent();
     const prefix = component.getInitials(mockUsers[0]); // admin, personaNombre: 'Admin User'
     expect(prefix).toBe('A');
   });

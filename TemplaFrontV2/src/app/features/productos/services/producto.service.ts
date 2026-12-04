@@ -1,8 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, finalize } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { ProductoDTO, PostProductoDTO, FiltroProducto, ProductoStats } from '../models/producto.model';
+import {
+  ProductoDTO,
+  PostProductoDTO,
+  FiltroProducto,
+  ProductoStats,
+} from '../models/producto.model';
 import { Page } from '../../../core/models/page.model';
 
 @Injectable({ providedIn: 'root' })
@@ -15,9 +20,15 @@ export class ProductoService {
   private readonly loadingState = signal(false);
   private readonly filtrosState = signal<FiltroProducto>({ page: 0, size: 10 });
   private readonly statsState = signal<ProductoStats>({
-    total: 0, activos: 0, inactivos: 0,
-    insumos: 0, acompanantes: 0, bebidas: 0,
-    stockCritico: 0, stockBajo: 0, stockSaludable: 0,
+    total: 0,
+    activos: 0,
+    inactivos: 0,
+    insumos: 0,
+    acompanantes: 0,
+    bebidas: 0,
+    stockCritico: 0,
+    stockBajo: 0,
+    stockSaludable: 0,
     valorInventario: 0,
   });
 
@@ -29,12 +40,12 @@ export class ProductoService {
   readonly pageSize = computed(() => this.filtrosState().size);
   readonly isLoading = computed(() => this.loadingState());
   readonly stats = computed(() => this.statsState());
+  readonly statsLoading = signal(false);
+  readonly statsAvailable = signal(false);
 
   // ── Internal: build HttpParams from FiltroProducto ──
   private buildParams(f: FiltroProducto): HttpParams {
-    let params = new HttpParams()
-      .set('page', f.page)
-      .set('size', f.size);
+    let params = new HttpParams().set('page', f.page).set('size', f.size);
 
     if (f.busqueda?.trim()) {
       params = params.set('buscar', f.busqueda.trim());
@@ -53,7 +64,8 @@ export class ProductoService {
     const params = this.buildParams(f);
 
     this.loadingState.set(true);
-    this.http.get<Page<ProductoDTO>>(`${this.API_URL}/filtrar`, { params })
+    this.http
+      .get<Page<ProductoDTO>>(`${this.API_URL}/filtrar`, { params })
       .pipe(tap({ finalize: () => this.loadingState.set(false) }))
       .subscribe({
         next: (page) => {
@@ -66,10 +78,17 @@ export class ProductoService {
 
   // ── Load global KPIs (called once on init) ──
   loadStats(): void {
-    this.http.get<ProductoStats>(`${this.API_URL}/stats`).subscribe({
-      next: (s) => this.statsState.set(s),
-      error: (err) => console.error('[ProductoService] loadStats failed:', err),
-    });
+    this.statsLoading.set(true);
+    this.http
+      .get<ProductoStats>(`${this.API_URL}/stats`)
+      .pipe(finalize(() => this.statsLoading.set(false)))
+      .subscribe({
+        next: (s) => {
+          this.statsState.set(s);
+          this.statsAvailable.set(true);
+        },
+        error: () => this.statsAvailable.set(false),
+      });
   }
 
   // ── Initial load ──
@@ -82,7 +101,11 @@ export class ProductoService {
   filtrar(filtros: Partial<FiltroProducto>): void {
     const merged = { ...this.filtrosState(), ...filtros };
     // Reset to page 0 when filters change (unless page explicitly provided)
-    if (filtros.busqueda !== undefined || filtros.tipo !== undefined || filtros.activo !== undefined) {
+    if (
+      filtros.busqueda !== undefined ||
+      filtros.tipo !== undefined ||
+      filtros.activo !== undefined
+    ) {
       merged.page = 0;
     }
     this.filtrosState.set(merged);
@@ -99,19 +122,22 @@ export class ProductoService {
 
   crear(dto: PostProductoDTO): Observable<ProductoDTO> {
     this.loadingState.set(true);
-    return this.http.post<ProductoDTO>(`${this.API_URL}/crear`, dto)
+    return this.http
+      .post<ProductoDTO>(`${this.API_URL}/crear`, dto)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   actualizar(id: number, dto: PostProductoDTO): Observable<ProductoDTO> {
     this.loadingState.set(true);
-    return this.http.put<ProductoDTO>(`${this.API_URL}/editar/${id}`, dto)
+    return this.http
+      .put<ProductoDTO>(`${this.API_URL}/editar/${id}`, dto)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
   eliminar(id: number): Observable<void> {
     this.loadingState.set(true);
-    return this.http.delete<void>(`${this.API_URL}/eliminar/${id}`)
+    return this.http
+      .delete<void>(`${this.API_URL}/eliminar/${id}`)
       .pipe(tap({ finalize: () => this.loadingState.set(false) }));
   }
 
@@ -120,11 +146,16 @@ export class ProductoService {
   /** Convert UnidadMedida to short display form */
   getUnidadMedidaCorta(unidad: string): string {
     switch (unidad) {
-      case 'KILOGRAMO': return 'kg';
-      case 'LITRO': return 'lt';
-      case 'GRAMO': return 'g';
-      case 'UNIDAD': return 'u';
-      default: return unidad;
+      case 'KILOGRAMO':
+        return 'kg';
+      case 'LITRO':
+        return 'lt';
+      case 'GRAMO':
+        return 'g';
+      case 'UNIDAD':
+        return 'u';
+      default:
+        return unidad;
     }
   }
 

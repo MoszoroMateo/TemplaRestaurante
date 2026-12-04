@@ -6,8 +6,7 @@
   min-width: var(--sidebar-width);
   height: 100vh;
   background: #1A2F24;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
 }
 
 :host(.is-collapsed) {
@@ -30,7 +29,7 @@
     min-width: 260px;
     --sidebar-width: 260px;
     transform: translateX(-100%);
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   :host:not(.is-collapsed) {
@@ -44,4 +43,8 @@
     min-width: 260px;
     --sidebar-width: 260px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host { transition: none; }
 }

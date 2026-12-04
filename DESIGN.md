@@ -128,8 +128,10 @@ All tokens are defined in `styles.css` via Tailwind v4's `@theme` directive. Val
 
 - **Desktop**: Flex row — sidebar (fixed 256px) + main area (flex-1, min-width: 0).
 - **Collapsed**: Sidebar narrows to 68px; nav text hidden; only icons remain.
+- **Desktop toggle**: Width changes immediately; the sidebar clips overflow and labels stay on one line, including Live Kitchen and Logout. Do not animate width/min-width through partially visible text. Collapsed links retain accessible names.
 - **Mobile (< 768px)**: Sidebar becomes a fixed overlay, hidden via `transform: translateX(-100%)`, shown via `translateX(0)`. A backdrop (blurred, z-45) overlays the rest of the page.
 - **Main column**: Flex column — navbar (h-16, sticky top-0 z-40) + scrollable content area.
+- **Page spacing**: The scroll container adds no top padding. Feature pages use 12px above their heading, avoiding stacked layout/page padding below the navbar.
 - **Breadcrumb**: Replaced by page title in the navbar, derived from the current route.
 
 ### Breakpoints
@@ -158,11 +160,12 @@ Generic, typed table component accepting `ColumnDef[]` and `T[]`. Supports:
 - **Column types**: `text` (default), `badge`, `index`, `actions`
 - **Badge maps**: `Record<string, Record<string, BadgeEntry>>` — maps column values to badge styles
 - **Custom renderers**: `cellRenderers` and `cellPrefixes` per column
-- **Skeleton loading**: 5-row skeleton with `animate-pulse`
-- **Minimum loading time**: set via `[minLoadingMs]` (e.g. 850ms) to prevent flash-of-empty on fast responses
+- **Skeleton loading**: 5-row skeleton with `motion-safe:animate-pulse`
+- **Minimum loading time**: catalogue screens share `minimumLoading` between KPIs and results, with a minimum of 850ms measured from request start. Their tables use `[minLoadingMs]="0"` to avoid a second delay; standalone tables may supply their own minimum.
 - **Pagination**: 0-indexed, with ellipsis-based page navigation, prev/next buttons
 - **Empty state**: Icon + configurable message (supports HTML via `innerHTML`)
 - **Row actions**: Content-projected `ng-template` with `let-persona` context
+- **Destructive actions**: Deactivation/unavailability uses error red. Removal is only offered for inactive/unavailable records; handlers enforce the same restriction before opening confirmation.
 
 Styling: header row uses `bg-deep text-white`, body rows use `divide-y divide-muted/10` with `hover:bg-bg/40 transition-colors duration-150`.
 
@@ -176,6 +179,8 @@ Radio-button group styled as a segmented control:
 - Two-way binding via `model()`, secondary `selectionChange` output
 
 ### Modals
+
+For native dialogs containing a file input, use `dismiss` for the component's close output. The file input's native `cancel` event must stop propagation; it must never trigger the parent editor's close binding. The dialog's own Escape cancellation is handled separately.
 
 Overlay + centered panel pattern:
 
@@ -218,12 +223,14 @@ The login page and persona modal use a floating-label pattern achieved with **Ta
 
 ### Stats cards
 
-Four-column grid with semantic borders:
-- `border-l-2 border-l-deep/20` for total
-- `border-l-accent` for active staff
-- `border-l-info` for active clients
-- `border-l-error` for inactive
-- Backgrounds: corresponding semantic color at 10% opacity
+Use `app-kpi-card` across Staff, Users, Products and Dishes:
+- Full-catalogue value on the left; current-page value on the right, labelled `This page`.
+- Semantic left borders and backgrounds: neutral for total, accent for active/available, error for inactive/unavailable, primary/info/warning/signal for categories.
+- Keep every category and status row mounted and visible while filtering. Never collapse KPI rows or animate their height/margins.
+- Numeric skeletons share the results' loading window; headings, labels and filters remain visible. Pulse animations respect reduced-motion preferences.
+- Users calculate global totals from their full loaded list. Products use `/api/producto/stats`; Staff uses `/api/persona/stats`; Dishes uses `/api/platos/stats` (excluding logically removed dishes).
+- Display an unavailable total as `—`, rather than presenting the current page count as a global total.
+- The main scroll container reserves its scrollbar gutter to avoid horizontal shifts when result counts change.
 
 ### Buttons
 

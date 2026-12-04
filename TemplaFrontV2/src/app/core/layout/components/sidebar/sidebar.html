@@ -1,4 +1,4 @@
-<aside class="sidebar" [class.is-collapsed]="collapsed()">
+<aside class="sidebar w-full min-w-0 overflow-hidden" [class.is-collapsed]="collapsed()">
 
   <!-- Header: brand -->
   <div class="flex items-center h-[68px] pl-7 pr-4 border-b border-white/10 shrink-0">
@@ -16,6 +16,8 @@
     @for (item of items; track item.route) {
       <a
         [routerLink]="item.route"
+        [attr.aria-label]="item.label"
+        [title]="collapsed() ? item.label : ''"
         routerLinkActive="border-l-4 border-primary bg-primary/15 text-primary"
         [routerLinkActiveOptions]="{ exact: item.route === '/principal' }"
         class="nav-item flex items-center gap-3 px-3 py-2.5 text-white/60 hover:text-white transition-colors duration-150 no-underline cursor-pointer rounded-none"
@@ -37,7 +39,7 @@
           }
         </span>
         @if (!collapsed()) {
-          <span class="font-nav text-[12px] font-medium tracking-[0.2em] uppercase">{{ item.label }}</span>
+          <span class="shrink-0 whitespace-nowrap font-nav text-[12px] font-medium tracking-[0.2em] uppercase">{{ item.label }}</span>
         }
       </a>
     }
@@ -46,6 +48,7 @@
   <!-- Logout -->
   <div class="px-3 py-3 border-t border-white/10 shrink-0">
     <button
+      aria-label="Logout"
       class="nav-item flex items-center gap-3 w-full px-3 py-2.5 text-primary/60 hover:text-primary transition-colors duration-150 cursor-pointer border-none bg-transparent rounded-none"
       (click)="logout.emit()"
     >
@@ -53,7 +56,7 @@
         <svg lucideLogOut size="18"></svg>
       </span>
       @if (!collapsed()) {
-        <span class="font-nav text-[12px] font-medium tracking-[0.2em] uppercase">Logout</span>
+        <span class="shrink-0 whitespace-nowrap font-nav text-[12px] font-medium tracking-[0.2em] uppercase">Logout</span>
       }
     </button>
   </div>

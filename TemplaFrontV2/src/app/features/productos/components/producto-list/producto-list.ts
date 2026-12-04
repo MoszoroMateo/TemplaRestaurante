@@ -2,16 +2,37 @@ import { Component, computed, inject, model, OnInit, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductoService } from '../../services/producto.service';
-import { ProductoDTO, PostProductoDTO, TipoProducto, ProductoStats } from '../../models/producto.model';
+import {
+  ProductoDTO,
+  PostProductoDTO,
+  TipoProducto,
+  ProductoStats,
+} from '../../models/producto.model';
 import { ProductoModalComponent } from '../producto-modal/producto-modal';
-import { DataTableComponent, ColumnDef, BadgeEntry } from '../../../../shared/components/data-table/data-table';
-import { FilterGroupComponent, FilterOption } from '../../../../shared/components/filter-group/filter-group';
+import {
+  DataTableComponent,
+  ColumnDef,
+  BadgeEntry,
+} from '../../../../shared/components/data-table/data-table';
+import {
+  FilterGroupComponent,
+  FilterOption,
+} from '../../../../shared/components/filter-group/filter-group';
 import Swal from 'sweetalert2';
+import { minimumLoading } from '../../../../shared/loading/minimum-loading';
+import { KpiCardComponent } from '../../../../shared/components/kpi-card/kpi-card';
 
 @Component({
   selector: 'app-producto-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProductoModalComponent, DataTableComponent, FilterGroupComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ProductoModalComponent,
+    DataTableComponent,
+    FilterGroupComponent,
+    KpiCardComponent,
+  ],
   templateUrl: './producto-list.html',
 })
 export class ProductoListComponent implements OnInit {
@@ -24,7 +45,32 @@ export class ProductoListComponent implements OnInit {
   protected readonly currentPage = this.productoService.currentPage;
   protected readonly pageSize = this.productoService.pageSize;
   protected readonly isLoading = this.productoService.isLoading;
+  protected readonly displayLoading = minimumLoading(
+    computed(() => this.isLoading() || this.productoService.statsLoading()),
+  );
   protected readonly stats = this.productoService.stats;
+
+  protected readonly statsAvailable = this.productoService.statsAvailable;
+  protected readonly pageStats = computed(() => {
+    const rows = this.productos();
+    return {
+      total: rows.length,
+      activos: rows.filter((row) => row.activo).length,
+      inactivos: rows.filter((row) => !row.activo).length,
+      insumos: rows.filter((row) => row.tipo === TipoProducto.INSUMO).length,
+      acompanantes: rows.filter((row) => row.tipo === TipoProducto.ACOMPAÑANTE).length,
+      bebidas: rows.filter((row) => row.tipo === TipoProducto.BEBIDA).length,
+      valorInventario: rows.reduce((sum, row) => sum + row.precio * row.stockActual, 0),
+    };
+  });
+  protected readonly formattedPageInventory = computed(
+    () =>
+      '$' +
+      this.pageStats().valorInventario.toLocaleString('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+  );
 
   // ── Stats computed helpers ──
   protected readonly formattedValorInventario = computed(() => {
@@ -75,12 +121,13 @@ export class ProductoListComponent implements OnInit {
 
   // ── Custom values for conditional badges ──
   protected readonly customValues: Record<string, (row: ProductoDTO) => string> = {
-    estado: (row) => row.activo ? 'activo_true' : 'activo_false',
+    estado: (row) => (row.activo ? 'activo_true' : 'activo_false'),
   };
 
   // ── Cell renderers ──
   protected readonly cellRenderers: Record<string, (row: ProductoDTO) => string> = {
-    precio: (row) => `$${row.precio.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+    precio: (row) =>
+      `$${row.precio.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
     unidadMedida: (row) => this.productoService.getUnidadMedidaCorta(row.unidadMedida),
     stockActual: (row) => row.stockActual.toLocaleString('es-AR'),
     stockMinimo: (row) => row.stockMinimo.toLocaleString('es-AR'),
@@ -159,7 +206,11 @@ export class ProductoListComponent implements OnInit {
 
     const handleError = (err: any) => {
       this.saving.set(false);
-      const msg = err?.error?.mensaje || err?.error?.message || err?.statusText || 'An unexpected error occurred. Please try again.';
+      const msg =
+        err?.error?.mensaje ||
+        err?.error?.message ||
+        err?.statusText ||
+        'An unexpected error occurred. Please try again.';
       this.apiError.set(msg);
     };
 
@@ -172,7 +223,13 @@ export class ProductoListComponent implements OnInit {
           this.apiError.set(null);
           this.productoService.loadProductos();
           this.productoService.loadStats();
-          Swal.fire({ icon: 'success', title: 'Updated', text: 'Product updated successfully', timer: 1500, showConfirmButton: false });
+          Swal.fire({
+            icon: 'success',
+            title: 'Updated',
+            text: 'Product updated successfully',
+            timer: 1500,
+            showConfirmButton: false,
+          });
           this.checkLowStock(updated);
         },
         error: handleError,
@@ -186,7 +243,13 @@ export class ProductoListComponent implements OnInit {
           this.apiError.set(null);
           this.productoService.loadProductos();
           this.productoService.loadStats();
-          Swal.fire({ icon: 'success', title: 'Created', text: 'Product created successfully', timer: 1500, showConfirmButton: false });
+          Swal.fire({
+            icon: 'success',
+            title: 'Created',
+            text: 'Product created successfully',
+            timer: 1500,
+            showConfirmButton: false,
+          });
           this.checkLowStock(created);
         },
         error: handleError,
@@ -223,7 +286,7 @@ export class ProductoListComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: `Yes, ${action}`,
       reverseButtons: true,
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed) {
         const dto: PostProductoDTO = {
           nombre: producto.nombre,
@@ -240,10 +303,21 @@ export class ProductoListComponent implements OnInit {
           next: () => {
             this.productoService.loadProductos();
             this.productoService.loadStats();
-            Swal.fire({ icon: 'success', title: `${action === 'activate' ? 'Activated' : 'Deactivated'}`, text: `Product ${action}d successfully`, timer: 1500, showConfirmButton: false });
+            Swal.fire({
+              icon: 'success',
+              title: `${action === 'activate' ? 'Activated' : 'Deactivated'}`,
+              text: `Product ${action}d successfully`,
+              timer: 1500,
+              showConfirmButton: false,
+            });
           },
           error: () => {
-            Swal.fire({ icon: 'error', title: 'Error', text: `Could not ${action} product`, confirmButtonColor: '#D93838' });
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: `Could not ${action} product`,
+              confirmButtonColor: '#D93838',
+            });
           },
         });
       }
@@ -252,6 +326,7 @@ export class ProductoListComponent implements OnInit {
 
   // ── Delete ──
   confirmDelete(producto: ProductoDTO): void {
+    if (producto.activo) return;
     Swal.fire({
       title: 'Delete product?',
       text: `"${producto.nombre}" will be permanently deleted. This action cannot be undone.`,
@@ -262,16 +337,27 @@ export class ProductoListComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: 'Yes, delete',
       reverseButtons: true,
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed) {
         this.productoService.eliminar(producto.id!).subscribe({
           next: () => {
             this.productoService.loadProductos();
             this.productoService.loadStats();
-            Swal.fire({ icon: 'success', title: 'Deleted', text: 'Product permanently deleted', timer: 1500, showConfirmButton: false });
+            Swal.fire({
+              icon: 'success',
+              title: 'Deleted',
+              text: 'Product permanently deleted',
+              timer: 1500,
+              showConfirmButton: false,
+            });
           },
           error: () => {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not delete product', confirmButtonColor: '#D93838' });
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Could not delete product',
+              confirmButtonColor: '#D93838',
+            });
           },
         });
       }

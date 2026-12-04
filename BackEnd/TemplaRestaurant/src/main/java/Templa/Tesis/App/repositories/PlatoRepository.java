@@ -14,6 +14,14 @@ import java.util.Optional;
 
 @Repository
 public interface PlatoRepository extends JpaRepository<PlatoEntity, Integer>, JpaSpecificationExecutor<PlatoEntity> {
+    @Query("""
+        SELECT count(p) AS total,
+          coalesce(sum(CASE WHEN p.disponible = true THEN 1 ELSE 0 END), 0) AS available,
+          coalesce(sum(CASE WHEN p.disponible = false THEN 1 ELSE 0 END), 0) AS unavailable
+        FROM PlatoEntity p WHERE p.fechaBaja IS NULL
+        """)
+    Templa.Tesis.App.dtos.DishStatsDTO catalogueStats();
+
     @Query("SELECT DISTINCT p FROM PlatoEntity p " +
             "LEFT JOIN FETCH p.ingredientes pp " +
             "LEFT JOIN FETCH pp.producto " +

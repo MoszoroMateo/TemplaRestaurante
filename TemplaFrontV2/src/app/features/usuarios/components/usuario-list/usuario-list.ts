@@ -2,17 +2,38 @@ import { Component, computed, inject, model, OnInit, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../services/user.service';
-import { UsuarioDTO, UsuarioCreateDTO, UsuarioUpdateDTO, RolUsuario } from '../../models/usuario.model';
+import {
+  UsuarioDTO,
+  UsuarioCreateDTO,
+  UsuarioUpdateDTO,
+  RolUsuario,
+} from '../../models/usuario.model';
 import { PersonaService } from '../../../personas/services/persona.service';
 import { UsuarioModalComponent } from '../usuario-modal/usuario-modal';
-import { DataTableComponent, ColumnDef, BadgeEntry } from '../../../../shared/components/data-table/data-table';
-import { FilterGroupComponent, FilterOption } from '../../../../shared/components/filter-group/filter-group';
+import {
+  DataTableComponent,
+  ColumnDef,
+  BadgeEntry,
+} from '../../../../shared/components/data-table/data-table';
+import {
+  FilterGroupComponent,
+  FilterOption,
+} from '../../../../shared/components/filter-group/filter-group';
 import Swal from 'sweetalert2';
+import { minimumLoading } from '../../../../shared/loading/minimum-loading';
+import { KpiCardComponent } from '../../../../shared/components/kpi-card/kpi-card';
 
 @Component({
   selector: 'app-usuario-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, UsuarioModalComponent, DataTableComponent, FilterGroupComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    UsuarioModalComponent,
+    DataTableComponent,
+    FilterGroupComponent,
+    KpiCardComponent,
+  ],
   templateUrl: './usuario-list.html',
 })
 export class UsuarioListComponent implements OnInit {
@@ -26,6 +47,7 @@ export class UsuarioListComponent implements OnInit {
   protected readonly currentPage = this.userService.currentPage;
   protected readonly pageSize = this.userService.pageSize;
   protected readonly isLoading = this.userService.isLoading;
+  protected readonly displayLoading = minimumLoading(this.isLoading);
 
   // ── Search (instant, like Personas) ──
   protected busqueda = '';
@@ -69,7 +91,7 @@ export class UsuarioListComponent implements OnInit {
 
   /** Resolve display values for conditional badges */
   protected readonly customValues: Record<string, (row: UsuarioDTO) => string> = {
-    activo: (row) => row.activo ? 'activo_true' : 'activo_false',
+    activo: (row) => (row.activo ? 'activo_true' : 'activo_false'),
   };
 
   // ── Cell prefixes (avatar initials for username) ──
@@ -87,12 +109,25 @@ export class UsuarioListComponent implements OnInit {
     const all = this.usuarios();
     return {
       total: all.length,
-      administradores: all.filter(u => u.rolUsuario === RolUsuario.ADMINISTRADOR).length,
-      mozo: all.filter(u => u.rolUsuario === RolUsuario.MOZO).length,
-      cocina: all.filter(u => u.rolUsuario === RolUsuario.COCINA).length,
-      encargado: all.filter(u => u.rolUsuario === RolUsuario.ENCARGADO).length,
-      activos: all.filter(u => u.activo).length,
-      inactivos: all.filter(u => !u.activo).length,
+      administradores: all.filter((u) => u.rolUsuario === RolUsuario.ADMINISTRADOR).length,
+      mozo: all.filter((u) => u.rolUsuario === RolUsuario.MOZO).length,
+      cocina: all.filter((u) => u.rolUsuario === RolUsuario.COCINA).length,
+      encargado: all.filter((u) => u.rolUsuario === RolUsuario.ENCARGADO).length,
+      activos: all.filter((u) => u.activo).length,
+      inactivos: all.filter((u) => !u.activo).length,
+    };
+  });
+
+  protected readonly globalStats = computed(() => {
+    const all = this.userService.usuarios();
+    return {
+      total: all.length,
+      administradores: all.filter((u) => u.rolUsuario === RolUsuario.ADMINISTRADOR).length,
+      mozo: all.filter((u) => u.rolUsuario === RolUsuario.MOZO).length,
+      cocina: all.filter((u) => u.rolUsuario === RolUsuario.COCINA).length,
+      encargado: all.filter((u) => u.rolUsuario === RolUsuario.ENCARGADO).length,
+      activos: all.filter((u) => u.activo).length,
+      inactivos: all.filter((u) => !u.activo).length,
     };
   });
 
@@ -127,13 +162,11 @@ export class UsuarioListComponent implements OnInit {
 
   // ── Filter changes ──
   onTipoFilterChange(rol: string): void {
-    this.userService.filtrar({ rol: rol as RolUsuario || undefined });
+    this.userService.filtrar({ rol: (rol as RolUsuario) || undefined });
   }
 
   onEstadoFilterChange(estado: string): void {
-    const activo = estado === 'activos' ? true
-      : estado === 'baja' ? false
-      : undefined;
+    const activo = estado === 'activos' ? true : estado === 'baja' ? false : undefined;
     this.userService.filtrar({ activo });
   }
 
@@ -160,7 +193,7 @@ export class UsuarioListComponent implements OnInit {
     this.personaService.obtenerPersonasSinUsuario().subscribe({
       next: (personas) => {
         this.personasSinUsuario.set(
-          personas.map(p => ({ dni: p.dni, nombre: `${p.nombre} ${p.apellido}` }))
+          personas.map((p) => ({ dni: p.dni, nombre: `${p.nombre} ${p.apellido}` })),
         );
       },
       error: () => {
@@ -183,7 +216,11 @@ export class UsuarioListComponent implements OnInit {
 
     const handleError = (err: any) => {
       this.saving.set(false);
-      const msg = err?.error?.mensaje || err?.error?.message || err?.statusText || 'An unexpected error occurred. Please try again.';
+      const msg =
+        err?.error?.mensaje ||
+        err?.error?.message ||
+        err?.statusText ||
+        'An unexpected error occurred. Please try again.';
       this.apiError.set(msg);
     };
 
@@ -195,7 +232,13 @@ export class UsuarioListComponent implements OnInit {
           this.editUser.set(undefined);
           this.apiError.set(null);
           this.userService.loadUsuarios();
-          Swal.fire({ icon: 'success', title: 'Updated', text: 'User updated successfully', timer: 1500, showConfirmButton: false });
+          Swal.fire({
+            icon: 'success',
+            title: 'Updated',
+            text: 'User updated successfully',
+            timer: 1500,
+            showConfirmButton: false,
+          });
         },
         error: handleError,
       });
@@ -207,7 +250,13 @@ export class UsuarioListComponent implements OnInit {
           this.editUser.set(undefined);
           this.apiError.set(null);
           this.userService.loadUsuarios();
-          Swal.fire({ icon: 'success', title: 'Created', text: 'User created successfully', timer: 1500, showConfirmButton: false });
+          Swal.fire({
+            icon: 'success',
+            title: 'Created',
+            text: 'User created successfully',
+            timer: 1500,
+            showConfirmButton: false,
+          });
         },
         error: handleError,
       });
@@ -227,15 +276,26 @@ export class UsuarioListComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: `Yes, ${action}`,
       reverseButtons: true,
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed) {
         this.userService.toggleActivo(user.id).subscribe({
           next: () => {
             this.userService.loadUsuarios();
-            Swal.fire({ icon: 'success', title: `${action === 'activate' ? 'Activated' : 'Deactivated'}`, text: `User ${action}d successfully`, timer: 1500, showConfirmButton: false });
+            Swal.fire({
+              icon: 'success',
+              title: `${action === 'activate' ? 'Activated' : 'Deactivated'}`,
+              text: `User ${action}d successfully`,
+              timer: 1500,
+              showConfirmButton: false,
+            });
           },
           error: () => {
-            Swal.fire({ icon: 'error', title: 'Error', text: `Could not ${action} user`, confirmButtonColor: '#D93838' });
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: `Could not ${action} user`,
+              confirmButtonColor: '#D93838',
+            });
           },
         });
       }
@@ -244,6 +304,7 @@ export class UsuarioListComponent implements OnInit {
 
   // ── Delete ──
   confirmDelete(user: UsuarioDTO): void {
+    if (user.activo) return;
     Swal.fire({
       title: 'Delete user?',
       text: `This will permanently delete ${user.personaNombre ?? user.username}. This cannot be undone.`,
@@ -254,15 +315,26 @@ export class UsuarioListComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: 'Yes, delete',
       reverseButtons: true,
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed) {
         this.userService.eliminar(user.id).subscribe({
           next: () => {
             this.userService.loadUsuarios();
-            Swal.fire({ icon: 'success', title: 'Deleted', text: 'User permanently deleted', timer: 1500, showConfirmButton: false });
+            Swal.fire({
+              icon: 'success',
+              title: 'Deleted',
+              text: 'User permanently deleted',
+              timer: 1500,
+              showConfirmButton: false,
+            });
           },
           error: () => {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not delete user', confirmButtonColor: '#D93838' });
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Could not delete user',
+              confirmButtonColor: '#D93838',
+            });
           },
         });
       }

@@ -1,0 +1,320 @@
+<dialog
+  #dialog
+  aria-labelledby="dish-modal-title"
+  aria-describedby="dish-modal-description"
+  (cancel)="onEscape($event)"
+  class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-none border-0 bg-surface p-0 text-deep shadow-xl backdrop:bg-dark/50 backdrop:backdrop-blur-sm"
+>
+  <header
+    class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-muted/15 bg-surface px-5 py-5 md:px-8"
+  >
+    <div>
+      <h2 id="dish-modal-title" class="font-heading text-2xl font-medium italic">
+        {{ dish() ? 'Edit Dish' : 'New Dish' }}
+      </h2>
+      <p id="dish-modal-description" class="mt-1 font-body text-sm text-muted">
+        The details, recipe and photograph for your dish.
+      </p>
+    </div>
+    <button
+      type="button"
+      aria-label="Close dish form"
+      (click)="close()"
+      [disabled]="saving()"
+      class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-none text-2xl text-muted hover:bg-bg hover:text-deep focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait"
+    >
+      ×
+    </button>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="font-body">
+    <fieldset [disabled]="saving()" class="min-w-0 space-y-7 px-5 py-6 md:px-8">
+      <legend class="sr-only">Dish details</legend>
+      @if (apiError()) {
+        <p role="alert" class="border-l-2 border-error bg-error/5 p-4 text-sm text-error">
+          {{ apiError() }}
+        </p>
+      }
+      <section aria-labelledby="dish-details-heading" class="space-y-4">
+        <h3
+          id="dish-details-heading"
+          class="font-nav text-xs font-semibold tracking-widest text-primary uppercase"
+        >
+          01 / Dish details
+        </h3>
+        <div>
+          <label for="dish-name" class="mb-1.5 block text-sm font-medium"
+            >Name <span aria-hidden="true">*</span></label
+          >
+          <input
+            id="dish-name"
+            formControlName="nombre"
+            autocomplete="off"
+            required
+            [attr.aria-invalid]="!!fieldError('nombre')"
+            aria-describedby="dish-name-error"
+            class="h-11 w-full rounded-none border border-muted/30 bg-bg/40 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+          />
+          <p id="dish-name-error" class="mt-1 text-xs text-error">{{ fieldError('nombre') }}</p>
+        </div>
+        <div>
+          <label for="dish-description" class="mb-1.5 block text-sm font-medium"
+            >Description <span aria-hidden="true">*</span></label
+          >
+          <textarea
+            id="dish-description"
+            formControlName="descripcion"
+            rows="3"
+            required
+            [attr.aria-invalid]="!!fieldError('descripcion')"
+            aria-describedby="dish-description-error"
+            class="w-full resize-y rounded-none border border-muted/30 bg-bg/40 px-3 py-2 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+          ></textarea>
+          <p id="dish-description-error" class="mt-1 text-xs text-error">
+            {{ fieldError('descripcion') }}
+          </p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="dish-price" class="mb-1.5 block text-sm font-medium"
+              >Price (ARS) <span aria-hidden="true">*</span></label
+            >
+            <input
+              id="dish-price"
+              formControlName="precio"
+              type="number"
+              min="0.01"
+              step="0.01"
+              required
+              [attr.aria-invalid]="!!fieldError('precio')"
+              aria-describedby="dish-price-error"
+              class="h-11 w-full rounded-none border border-muted/30 bg-bg/40 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            />
+            <p id="dish-price-error" class="mt-1 text-xs text-error">{{ fieldError('precio') }}</p>
+          </div>
+          <div>
+            <label for="dish-type" class="mb-1.5 block text-sm font-medium"
+              >Category <span aria-hidden="true">*</span></label
+            >
+            <select
+              id="dish-type"
+              formControlName="tipoPlato"
+              required
+              [attr.aria-invalid]="!!fieldError('tipoPlato')"
+              aria-describedby="dish-type-error"
+              class="h-11 w-full rounded-none border border-muted/30 bg-bg/40 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            >
+              <option value="" disabled>Select a category</option>
+              @for (type of types; track type.value) {
+                <option [value]="type.value">{{ type.label }}</option>
+              }
+            </select>
+            <p id="dish-type-error" class="mt-1 text-xs text-error">
+              {{ fieldError('tipoPlato') }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="dish-recipe-heading"
+        class="space-y-4 border-t border-muted/15 pt-5"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3
+            id="dish-recipe-heading"
+            class="font-nav text-xs font-semibold tracking-widest text-primary uppercase"
+          >
+            02 / Recipe
+          </h3>
+          <button
+            type="button"
+            (click)="addIngredient()"
+            [disabled]="ingredientsLoading()"
+            class="min-h-10 cursor-pointer px-3 text-sm font-medium text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+          >
+            + Add ingredient
+          </button>
+        </div>
+        <p class="text-sm text-muted">
+          Quantities are per serving, in each ingredient’s inventory unit.
+        </p>
+        @if (ingredientsLoading()) {
+          <p role="status" class="text-sm text-muted">Loading ingredients…</p>
+        } @else if (ingredientsError()) {
+          <div role="alert" class="border-l-2 border-error bg-error/5 p-3 text-sm">
+            <p class="text-error">{{ ingredientsError() }}</p>
+            <button
+              type="button"
+              (click)="retryIngredients.emit()"
+              class="mt-2 min-h-10 cursor-pointer font-medium underline"
+            >
+              Retry ingredients
+            </button>
+          </div>
+        } @else if (!ingredients().length) {
+          <p role="status" class="bg-bg p-3 text-sm text-muted">
+            No supplies found. Add supplies in Products to build a recipe.
+          </p>
+        }
+        <div formArrayName="ingredientes" class="space-y-3">
+          @for (row of rows(); track row; let i = $index) {
+            <div
+              [formGroupName]="i"
+              class="grid grid-cols-[minmax(0,1fr)_6.5rem_2.5rem] items-start gap-2 sm:grid-cols-[minmax(0,1fr)_9rem_2.5rem]"
+            >
+              <div>
+                <label [for]="'ingredient-' + i" class="mb-1 block text-xs text-muted"
+                  >Ingredient {{ i + 1 }}</label
+                >
+                <select
+                  [id]="'ingredient-' + i"
+                  formControlName="idProducto"
+                  required
+                  [attr.aria-invalid]="
+                    row.controls.idProducto.touched && row.controls.idProducto.invalid
+                  "
+                  class="h-11 w-full min-w-0 rounded-none border border-muted/30 bg-bg/40 px-2 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                >
+                  <option [ngValue]="null" disabled>Select ingredient</option>
+                  @for (product of ingredients(); track product.id) {
+                    <option [ngValue]="product.id">
+                      {{ product.nombre }} ({{ unitLabel(product.unidadMedida) }}){{
+                        !product.activo
+                          ? ' — inactive'
+                          : product.stockActual <= product.stockMinimo
+                            ? ' — low stock'
+                            : ''
+                      }}
+                    </option>
+                  }
+                  @for (id of missingIngredients(); track $index) {
+                    <option [ngValue]="id">Ingredient #{{ id }} — not in catalogue</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label [for]="'quantity-' + i" class="mb-1 block text-xs text-muted"
+                  >Qty ({{ ingredientUnit(row.controls.idProducto.value) }})</label
+                >
+                <input
+                  [id]="'quantity-' + i"
+                  formControlName="cantidad"
+                  type="number"
+                  min="0.001"
+                  step="0.001"
+                  required
+                  [attr.aria-invalid]="
+                    row.controls.cantidad.touched && row.controls.cantidad.invalid
+                  "
+                  class="h-11 w-full rounded-none border border-muted/30 bg-bg/40 px-2 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                />
+              </div>
+              <button
+                type="button"
+                (click)="removeIngredient(i)"
+                [disabled]="rows().length === 1"
+                [attr.aria-label]="'Remove ingredient ' + (i + 1)"
+                class="mt-5 h-11 cursor-pointer text-xl text-error hover:bg-error/5 focus-visible:outline-2 focus-visible:outline-error disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                ×
+              </button>
+              @if (row.touched && row.invalid) {
+                <p class="col-span-3 text-xs text-error">
+                  Select an ingredient and enter a quantity of at least 0.001.
+                </p>
+              }
+            </div>
+          }
+        </div>
+        @if (form.controls.ingredientes.hasError('duplicate')) {
+          <p role="alert" class="text-xs text-error">
+            Each ingredient can appear only once. Adjust its quantity instead.
+          </p>
+        }
+      </section>
+
+      <section aria-labelledby="dish-photo-heading" class="space-y-4 border-t border-muted/15 pt-5">
+        <h3
+          id="dish-photo-heading"
+          class="font-nav text-xs font-semibold tracking-widest text-primary uppercase"
+        >
+          03 / Photograph <span class="text-muted">— optional</span>
+        </h3>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+          @if (preview() && !previewFailed()) {
+            <img
+              [src]="preview()"
+              alt="Dish photograph preview"
+              (error)="previewFailed.set(true)"
+              class="h-28 w-36 shrink-0 object-cover"
+            />
+          } @else {
+            <div
+              class="flex h-28 w-36 shrink-0 items-center justify-center border border-dashed border-muted/30 bg-bg text-sm text-muted"
+            >
+              No photograph
+            </div>
+          }
+          <div class="min-w-0 space-y-2">
+            <label for="dish-image" class="block text-sm font-medium">Choose photograph</label>
+            <input
+              id="dish-image"
+              type="file"
+              (cancel)="$event.stopPropagation()"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onFileChange($event)"
+              aria-describedby="dish-image-help dish-image-error"
+              class="block w-full min-w-0 text-xs file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-none file:border file:border-muted/30 file:bg-bg file:px-3 file:text-deep focus-visible:outline-2 focus-visible:outline-primary"
+            />
+            <p id="dish-image-help" class="text-xs text-muted">JPEG, PNG or WebP. Up to 5 MB.</p>
+            @if (selectedImage()) {
+              <button
+                type="button"
+                (click)="resetImage()"
+                class="min-h-10 cursor-pointer text-sm text-primary underline"
+              >
+                Discard new photograph
+              </button>
+            }
+            @if (imageError()) {
+              <p id="dish-image-error" role="alert" class="text-xs text-error">
+                {{ imageError() }}
+              </p>
+              <button
+                type="button"
+                (click)="resetImage()"
+                class="min-h-10 cursor-pointer text-sm underline"
+              >
+                Keep current photograph
+              </button>
+            }
+          </div>
+        </div>
+      </section>
+    </fieldset>
+
+    <footer
+      class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-muted/15 bg-surface px-5 py-4 md:px-8"
+    >
+      <span role="status" class="mr-auto text-sm text-muted">{{
+        saving() ? 'Saving dish…' : '* Required fields'
+      }}</span>
+      <button
+        type="button"
+        (click)="close()"
+        [disabled]="saving()"
+        class="min-h-11 cursor-pointer border border-muted/30 px-5 font-nav text-xs tracking-wider uppercase hover:bg-bg focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        [disabled]="saving() || ingredientsLoading()"
+        class="min-h-11 cursor-pointer bg-primary px-5 font-nav text-xs tracking-wider text-white uppercase hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+      >
+        {{ saving() ? 'Saving…' : 'Save Dish' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

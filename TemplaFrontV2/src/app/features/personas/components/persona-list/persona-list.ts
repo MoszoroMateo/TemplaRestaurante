@@ -5,14 +5,27 @@ import { PersonaService } from '../../services/persona.service';
 import { AuthService } from '../../../../core/services/auth-service';
 import { Persona, TipoPersona } from '../../models/persona.model';
 import { PersonaModalComponent } from '../persona-modal/persona-modal';
-import { DataTableComponent, ColumnDef, BadgeEntry } from '../../../../shared/components/data-table/data-table';
+import {
+  DataTableComponent,
+  ColumnDef,
+  BadgeEntry,
+} from '../../../../shared/components/data-table/data-table';
 import { FilterGroupComponent } from '../../../../shared/components/filter-group/filter-group';
 import Swal from 'sweetalert2';
+import { minimumLoading } from '../../../../shared/loading/minimum-loading';
+import { KpiCardComponent } from '../../../../shared/components/kpi-card/kpi-card';
 
 @Component({
   selector: 'app-persona-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, PersonaModalComponent, DataTableComponent, FilterGroupComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    PersonaModalComponent,
+    DataTableComponent,
+    FilterGroupComponent,
+    KpiCardComponent,
+  ],
   templateUrl: './persona-list.html',
 })
 export class PersonaListComponent implements OnInit {
@@ -21,8 +34,12 @@ export class PersonaListComponent implements OnInit {
 
   // ── Service signals exposed ──
   protected readonly personas = this.personaService.personas;
+  protected readonly globalStats = this.personaService.stats;
   protected readonly pageInfo = this.personaService.pageInfo;
   protected readonly isLoading = this.personaService.isLoading;
+  protected readonly displayLoading = minimumLoading(
+    computed(() => this.isLoading() || this.personaService.statsLoading()),
+  );
 
   // ── Search (NgModel allowed for search boxes per skill rules) ──
   protected busqueda = '';
@@ -63,7 +80,7 @@ export class PersonaListComponent implements OnInit {
 
   /** Resolve display values for conditional badges (e.g. status from fechaBaja) */
   protected readonly customValues: Record<string, (row: Persona) => string> = {
-    fechaBaja: (row) => row.fechaBaja ? 'INACTIVE' : 'ACTIVE',
+    fechaBaja: (row) => (row.fechaBaja ? 'INACTIVE' : 'ACTIVE'),
   };
 
   // ── Stats cards — computed from current data ──
@@ -71,10 +88,10 @@ export class PersonaListComponent implements OnInit {
     const all = this.personas();
     return {
       total: all.length,
-      staff: all.filter(p => p.tipoPersona === TipoPersona.PERSONAL).length,
-      clients: all.filter(p => p.tipoPersona === TipoPersona.CLIENTE).length,
-      activos: all.filter(p => !p.fechaBaja).length,
-      inactivos: all.filter(p => p.fechaBaja).length,
+      staff: all.filter((p) => p.tipoPersona === TipoPersona.PERSONAL).length,
+      clients: all.filter((p) => p.tipoPersona === TipoPersona.CLIENTE).length,
+      activos: all.filter((p) => !p.fechaBaja).length,
+      inactivos: all.filter((p) => p.fechaBaja).length,
     };
   });
 
@@ -109,6 +126,7 @@ export class PersonaListComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    this.personaService.loadStats();
     this.personaService.loadPersonas();
   }
 
@@ -123,9 +141,12 @@ export class PersonaListComponent implements OnInit {
   }
 
   private aplicarFiltros(): void {
-    const activo = this.estadoSeleccionado() === 'ACTIVOS' ? true
-      : this.estadoSeleccionado() === 'BAJA' ? false
-      : undefined;
+    const activo =
+      this.estadoSeleccionado() === 'ACTIVOS'
+        ? true
+        : this.estadoSeleccionado() === 'BAJA'
+          ? false
+          : undefined;
 
     this.personaService.filtrar({
       busqueda: this.busqueda,
@@ -160,43 +181,63 @@ export class PersonaListComponent implements OnInit {
 
     const handleError = (err: any) => {
       this.saving.set(false);
-      const msg = err?.error?.mensaje || err?.error?.message || err?.statusText || 'An unexpected error occurred. Please try again.';
+      const msg =
+        err?.error?.mensaje ||
+        err?.error?.message ||
+        err?.statusText ||
+        'An unexpected error occurred. Please try again.';
       this.apiError.set(msg);
     };
 
     if (this.editPersona()) {
       this.personaService.actualizar(persona).subscribe({
         next: () => {
+          this.personaService.loadStats();
           this.saving.set(false);
           this.modalOpen.set(false);
           this.editPersona.set(undefined);
           this.apiError.set(null);
           this.personaService.filtrar({ page: this.pageInfo()?.number ?? 0 });
-          Swal.fire({ icon: 'success', title: 'Updated', text: 'Person updated successfully', timer: 1500, showConfirmButton: false });
+          Swal.fire({
+            icon: 'success',
+            title: 'Updated',
+            text: 'Person updated successfully',
+            timer: 1500,
+            showConfirmButton: false,
+          });
         },
         error: handleError,
       });
     } else {
       const userAlta = this.authService.getUserId();
-      this.personaService.crear({
-        nombre: persona.nombre,
-        apellido: persona.apellido,
-        email: persona.email,
-        telefono: persona.telefono,
-        dni: persona.dni,
-        tipoPersona: persona.tipoPersona,
-        userAlta,
-      }).subscribe({
-        next: () => {
-          this.saving.set(false);
-          this.modalOpen.set(false);
-          this.editPersona.set(undefined);
-          this.apiError.set(null);
-          this.personaService.loadPersonas();
-          Swal.fire({ icon: 'success', title: 'Created', text: 'Person created successfully', timer: 1500, showConfirmButton: false });
-        },
-        error: handleError,
-      });
+      this.personaService
+        .crear({
+          nombre: persona.nombre,
+          apellido: persona.apellido,
+          email: persona.email,
+          telefono: persona.telefono,
+          dni: persona.dni,
+          tipoPersona: persona.tipoPersona,
+          userAlta,
+        })
+        .subscribe({
+          next: () => {
+            this.personaService.loadStats();
+            this.saving.set(false);
+            this.modalOpen.set(false);
+            this.editPersona.set(undefined);
+            this.apiError.set(null);
+            this.personaService.loadPersonas();
+            Swal.fire({
+              icon: 'success',
+              title: 'Created',
+              text: 'Person created successfully',
+              timer: 1500,
+              showConfirmButton: false,
+            });
+          },
+          error: handleError,
+        });
     }
   }
 
@@ -211,15 +252,27 @@ export class PersonaListComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: 'Yes, activate',
       reverseButtons: true,
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed && persona.id) {
         this.personaService.activar(persona).subscribe({
           next: () => {
+            this.personaService.loadStats();
             this.personaService.filtrar({ page: this.pageInfo()?.number ?? 0 });
-            Swal.fire({ icon: 'success', title: 'Activated', text: 'Person activated successfully', timer: 1500, showConfirmButton: false });
+            Swal.fire({
+              icon: 'success',
+              title: 'Activated',
+              text: 'Person activated successfully',
+              timer: 1500,
+              showConfirmButton: false,
+            });
           },
           error: () => {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not activate person', confirmButtonColor: '#D93838' });
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Could not activate person',
+              confirmButtonColor: '#D93838',
+            });
           },
         });
       }
@@ -237,15 +290,27 @@ export class PersonaListComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: 'Yes, deactivate',
       reverseButtons: true,
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed && persona.id) {
         this.personaService.desactivar(persona).subscribe({
           next: () => {
+            this.personaService.loadStats();
             this.personaService.filtrar({ page: this.pageInfo()?.number ?? 0 });
-            Swal.fire({ icon: 'success', title: 'Deactivated', text: 'Person deactivated successfully', timer: 1500, showConfirmButton: false });
+            Swal.fire({
+              icon: 'success',
+              title: 'Deactivated',
+              text: 'Person deactivated successfully',
+              timer: 1500,
+              showConfirmButton: false,
+            });
           },
           error: () => {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not deactivate person', confirmButtonColor: '#D93838' });
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Could not deactivate person',
+              confirmButtonColor: '#D93838',
+            });
           },
         });
       }
@@ -253,6 +318,7 @@ export class PersonaListComponent implements OnInit {
   }
 
   confirmDelete(persona: Persona): void {
+    if (!persona.fechaBaja) return;
     Swal.fire({
       title: 'Delete person?',
       text: `This will permanently delete ${persona.nombre} ${persona.apellido}. This cannot be undone.`,
@@ -263,15 +329,27 @@ export class PersonaListComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: 'Yes, delete',
       reverseButtons: true,
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed && persona.id) {
         this.personaService.eliminarPermanente(persona.id).subscribe({
           next: () => {
+            this.personaService.loadStats();
             this.personaService.filtrar({ page: 0 });
-            Swal.fire({ icon: 'success', title: 'Deleted', text: 'Person permanently deleted', timer: 1500, showConfirmButton: false });
+            Swal.fire({
+              icon: 'success',
+              title: 'Deleted',
+              text: 'Person permanently deleted',
+              timer: 1500,
+              showConfirmButton: false,
+            });
           },
           error: () => {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not delete person', confirmButtonColor: '#D93838' });
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Could not delete person',
+              confirmButtonColor: '#D93838',
+            });
           },
         });
       }

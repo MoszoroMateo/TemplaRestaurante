@@ -15,7 +15,7 @@
             <tr class="divide-x divide-muted/10">
               @for (col of columns(); track col.key) {
                 <td class="px-6 py-3 {{ col.class ?? '' }}">
-                  <div class="h-4 bg-muted/20 rounded animate-pulse"></div>
+                  <div class="h-4 bg-muted/20 rounded-none motion-safe:animate-pulse"></div>
                 </td>
               }
             </tr>

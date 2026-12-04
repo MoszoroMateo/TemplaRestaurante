@@ -1,0 +1,360 @@
+<div
+  class="space-y-5 px-4 pt-3 pb-4 font-body md:space-y-6 md:px-6 md:pt-3 md:pb-6 lg:px-8 lg:pt-3 lg:pb-8"
+>
+  <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+      <h1 class="font-heading text-2xl font-medium tracking-tight text-deep italic md:text-3xl">
+        Dishes
+      </h1>
+      <p class="mt-1 text-sm text-muted">A collection of recipes, crafted for your kitchen.</p>
+    </div>
+    <button
+      type="button"
+      (click)="openNew()"
+      [disabled]="busyDish() !== null"
+      class="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none bg-primary px-7 font-nav text-[11px] font-semibold tracking-[0.15em] text-white uppercase hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+    >
+      <svg lucidePlus class="h-4 w-4" aria-hidden="true"></svg> New Dish
+    </button>
+  </header>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4" aria-label="Dish overview">
+    <app-kpi-card
+      label="Total dishes"
+      [total]="catalogue.stats()?.total ?? null"
+      [page]="catalogue.dishes().length"
+      [loading]="displayLoading()"
+    />
+    <app-kpi-card
+      label="Available"
+      [total]="catalogue.stats()?.available ?? null"
+      [page]="availableOnPage()"
+      tone="accent"
+      [loading]="displayLoading()"
+    />
+    <app-kpi-card
+      label="Unavailable"
+      [total]="catalogue.stats()?.unavailable ?? null"
+      [page]="catalogue.dishes().length - availableOnPage()"
+      tone="error"
+      [loading]="displayLoading()"
+    />
+  </div>
+
+  <section
+    aria-label="Filter dishes"
+    class="border border-muted/10 border-t-2 border-t-primary/30 bg-surface/60 px-5 py-5 shadow-sm"
+  >
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div class="w-full sm:w-64">
+          <label
+            for="dish-search"
+            class="mb-2 block font-nav text-[10px] font-semibold tracking-widest text-muted uppercase"
+            >Search</label
+          >
+          <div class="relative">
+            <svg
+              lucideSearch
+              class="pointer-events-none absolute top-3.5 left-3 h-4 w-4 text-muted"
+              aria-hidden="true"
+            ></svg>
+            <input
+              id="dish-search"
+              type="search"
+              [formControl]="search"
+              placeholder="Name, description or price…"
+              class="h-11 w-full rounded-none border border-muted/20 bg-white/60 pr-3 pl-10 text-sm text-deep outline-none placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary"
+            />
+          </div>
+        </div>
+        <div class="w-full sm:w-44">
+          <label
+            for="dish-category-filter"
+            class="mb-2 block font-nav text-[10px] font-semibold tracking-widest text-muted uppercase"
+            >Category</label
+          >
+          <select
+            #categoryFilter
+            id="dish-category-filter"
+            [value]="catalogue.filters().type"
+            (change)="changeType(categoryFilter.value)"
+            class="h-11 w-full rounded-none border border-muted/20 bg-white/60 px-3 text-sm text-deep outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+          >
+            <option value="">All categories</option>
+            @for (type of types; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <app-filter-group
+          name="dish-availability"
+          [options]="statuses"
+          [selected]="catalogue.filters().status"
+          (selectionChange)="changeStatus($event)"
+          class="border border-muted/15 bg-white/50"
+        />
+      </div>
+    </div>
+  </section>
+
+  @if (ingredientsError() && !modalOpen()) {
+    <div
+      role="status"
+      class="flex flex-wrap items-center justify-between gap-3 border-l-2 border-primary bg-primary/5 p-4 text-sm text-deep"
+    >
+      <p>Ingredient names could not be loaded. Your recipes are preserved.</p>
+      <button
+        type="button"
+        (click)="loadIngredients()"
+        class="min-h-10 cursor-pointer font-medium text-primary underline"
+      >
+        Retry ingredients
+      </button>
+    </div>
+  }
+
+  <section aria-label="Dish catalogue" [attr.aria-busy]="displayLoading()">
+    @if (displayLoading()) {
+      <p role="status" class="sr-only">Loading dishes…</p>
+      <div
+        class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 motion-safe:animate-pulse"
+        aria-hidden="true"
+      >
+        @for (placeholder of [1, 2, 3, 4, 5, 6]; track placeholder) {
+          <div class="border border-muted/10 bg-surface">
+            <div class="aspect-[16/10] bg-muted/10"></div>
+            <div class="space-y-4 p-5">
+              <div class="h-5 w-2/3 bg-muted/15"></div>
+              <div class="h-3 w-full bg-muted/10"></div>
+              <div class="h-3 w-4/5 bg-muted/10"></div>
+              <div class="h-9 bg-muted/5"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (catalogue.error()) {
+      <div role="alert" class="border border-error/20 bg-surface px-6 py-12 text-center">
+        <h2 class="font-heading text-xl text-deep">Could not load dishes</h2>
+        <p class="mt-2 text-sm text-error">{{ catalogue.error() }}</p>
+        <button
+          type="button"
+          (click)="catalogue.load()"
+          class="mt-5 min-h-11 cursor-pointer bg-primary px-6 text-sm text-white hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          Try again
+        </button>
+      </div>
+    } @else if (!catalogue.dishes().length) {
+      <div
+        class="flex flex-col items-center border border-dashed border-muted/30 bg-surface/60 px-6 py-16 text-center"
+      >
+        <svg lucideUtensilsCrossed class="mb-4 h-9 w-9 text-primary/60" aria-hidden="true"></svg>
+        <h2 class="font-heading text-2xl text-deep italic">
+          {{ filtersActive() ? 'No dishes match your search' : 'Your next creation starts here' }}
+        </h2>
+        <p class="mt-2 max-w-sm text-sm text-muted">
+          {{
+            filtersActive()
+              ? 'Try another category or clear the filters to see all dishes.'
+              : 'Add a dish with its recipe and bring your catalogue to life.'
+          }}
+        </p>
+        <button
+          type="button"
+          (click)="filtersActive() ? clearFilters() : openNew()"
+          class="mt-5 min-h-11 cursor-pointer border border-primary px-6 text-sm text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          {{ filtersActive() ? 'Show all dishes' : 'Create your first dish' }}
+        </button>
+      </div>
+    } @else {
+      <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        @for (dish of catalogue.dishes(); track dish.idPlato) {
+          <article
+            class="flex min-w-0 flex-col overflow-hidden border border-muted/15 bg-surface shadow-sm"
+            [attr.aria-labelledby]="'dish-title-' + dish.idPlato"
+          >
+            <div class="relative aspect-[16/10] overflow-hidden bg-bg">
+              <span
+                class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 border border-white/30 px-3 py-2 font-nav text-[10px] font-semibold tracking-wider uppercase shadow-sm"
+                [class]="dish.disponible ? 'bg-accent text-white' : 'bg-error text-white'"
+              >
+                <span class="h-1.5 w-1.5 bg-white" aria-hidden="true"></span
+                >{{ dish.disponible ? 'Available' : 'Unavailable' }}
+              </span>
+              @if (dish.foto && !failedPhotos().has(dish.idPlato)) {
+                <img
+                  [src]="dish.foto"
+                  [alt]="dish.nombre"
+                  loading="lazy"
+                  decoding="async"
+                  (error)="photoFailed(dish.idPlato)"
+                  class="h-full w-full object-cover"
+                />
+              } @else {
+                <div class="flex h-full items-center justify-center bg-primary/5 text-primary/35">
+                  <svg lucideUtensilsCrossed class="h-12 w-12" aria-hidden="true"></svg
+                  ><span class="sr-only">No photograph</span>
+                </div>
+              }
+              <span
+                class="absolute top-3 left-3 border border-white/30 bg-surface/95 px-2.5 py-1.5 font-nav text-[9px] font-semibold tracking-widest text-deep uppercase"
+                >{{ typeLabel(dish.tipoPlato) }}</span
+              >
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                <h2
+                  [id]="'dish-title-' + dish.idPlato"
+                  class="min-w-0 font-heading text-xl leading-snug text-deep"
+                >
+                  {{ dish.nombre }}
+                </h2>
+                <p class="font-nav text-sm font-medium whitespace-nowrap text-primary">
+                  {{ formatPrice(dish.precio) }}
+                </p>
+              </div>
+              <p class="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-muted">
+                {{ dish.descripcion }}
+              </p>
+              <div class="mt-4 border-t border-muted/10 pt-3">
+                <p
+                  class="mb-2 font-nav text-[9px] font-semibold tracking-widest text-muted uppercase"
+                >
+                  Recipe · {{ dish.ingredientes.length }} ingredients
+                </p>
+                <ul class="space-y-1 text-xs text-deep/75">
+                  @for (ingredient of dish.ingredientes.slice(0, 2); track $index) {
+                    <li class="truncate" [title]="ingredientLabel(ingredient)">
+                      {{ ingredientLabel(ingredient) }}
+                    </li>
+                  }
+                </ul>
+                @if (dish.ingredientes.length > 2) {
+                  <button
+                    type="button"
+                    (click)="openEdit(dish)"
+                    [disabled]="busyDish() !== null"
+                    [attr.aria-label]="'View all ingredients for ' + dish.nombre"
+                    class="mt-1 min-h-8 cursor-pointer text-xs text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    +{{ dish.ingredientes.length - 2 }} more ingredients
+                  </button>
+                }
+              </div>
+              <div
+                class="mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-muted/10 pt-4"
+              >
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    (click)="openEdit(dish)"
+                    [disabled]="busyDish() !== null"
+                    [attr.aria-label]="'Edit ' + dish.nombre"
+                    title="Edit dish"
+                    class="flex h-10 w-10 cursor-pointer items-center justify-center text-muted hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-40"
+                  >
+                    <svg lucidePencil class="h-4 w-4" aria-hidden="true"></svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="confirmAvailability(dish)"
+                    [disabled]="busyDish() !== null"
+                    [attr.aria-label]="
+                      (dish.disponible ? 'Make unavailable: ' : 'Make available: ') + dish.nombre
+                    "
+                    [title]="dish.disponible ? 'Make unavailable' : 'Make available'"
+                    [class]="
+                      dish.disponible
+                        ? 'hover:bg-error/5 hover:text-error'
+                        : 'hover:bg-accent/10 hover:text-accent'
+                    "
+                    class="flex h-10 w-10 cursor-pointer items-center justify-center text-muted focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-40"
+                  >
+                    @if (dish.disponible) {
+                      <svg lucideBan class="h-4 w-4" aria-hidden="true"></svg>
+                    } @else {
+                      <svg lucideCheck class="h-4 w-4" aria-hidden="true"></svg>
+                    }
+                  </button>
+                  @if (!dish.disponible) {
+                    <button
+                      type="button"
+                      (click)="confirmRemove(dish)"
+                      [disabled]="busyDish() !== null"
+                      [attr.aria-label]="'Remove ' + dish.nombre"
+                      title="Remove dish"
+                      class="flex h-10 w-10 cursor-pointer items-center justify-center text-muted hover:bg-error/5 hover:text-error focus-visible:outline-2 focus-visible:outline-error disabled:cursor-wait disabled:opacity-40"
+                    >
+                      <svg lucideTrash2 class="h-4 w-4" aria-hidden="true"></svg>
+                    </button>
+                  }
+                </div>
+              </div>
+              @if (busyDish() === dish.idPlato) {
+                <p role="status" class="mt-2 text-xs text-muted">Updating dish…</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+      <nav
+        aria-label="Dish pagination"
+        class="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-muted/15 pt-5"
+      >
+        <p role="status" class="text-xs text-muted">
+          Showing {{ firstResult() }}–{{ lastResult() }} of {{ catalogue.totalElements() }} dishes
+        </p>
+        <div class="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            (click)="catalogue.goToPage(catalogue.filters().page - 1)"
+            [disabled]="catalogue.filters().page === 0"
+            class="min-h-10 cursor-pointer border border-muted/20 px-3 text-xs text-deep hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            Previous
+          </button>
+          @for (page of visiblePages(); track page) {
+            <button
+              type="button"
+              (click)="catalogue.goToPage(page)"
+              [attr.aria-label]="'Page ' + (page + 1)"
+              [attr.aria-current]="page === catalogue.filters().page ? 'page' : null"
+              [class]="
+                page === catalogue.filters().page ? 'bg-deep text-white' : 'bg-surface text-deep'
+              "
+              class="min-h-10 min-w-10 cursor-pointer border border-muted/20 px-2 text-xs focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {{ page + 1 }}
+            </button>
+          }
+          <button
+            type="button"
+            (click)="catalogue.goToPage(catalogue.filters().page + 1)"
+            [disabled]="catalogue.filters().page + 1 >= catalogue.totalPages()"
+            class="min-h-10 cursor-pointer border border-muted/20 px-3 text-xs text-deep hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            Next
+          </button>
+        </div>
+      </nav>
+    }
+  </section>
+</div>
+
+@if (modalOpen()) {
+  <app-dish-modal
+    [dish]="editing()"
+    [ingredients]="ingredients()"
+    [ingredientsLoading]="ingredientsLoading()"
+    [ingredientsError]="ingredientsError()"
+    [saving]="saving()"
+    [apiError]="saveError()"
+    (save)="saveDish($event)"
+    (dismiss)="closeModal()"
+    (retryIngredients)="loadIngredients()"
+  />
+}

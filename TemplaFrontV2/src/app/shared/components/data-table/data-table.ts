@@ -1,5 +1,6 @@
-import { Component, input, output, TemplateRef, ContentChild, effect, signal, DestroyRef, inject } from '@angular/core';
+import { Component, input, output, TemplateRef, ContentChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { minimumLoading } from '../../loading/minimum-loading';
 
 export interface ColumnDef {
   key: string;
@@ -51,29 +52,7 @@ export class DataTableComponent<T extends { [key: string]: any }> {
   // ── Minimum loading display time (ms) — prevents flash for fast responses ──
   minLoadingMs = input(0);
   /** Internal loading state that enforces minimum display duration */
-  protected readonly effectiveLoading = signal(false);
-  private _hideTimer: ReturnType<typeof setTimeout> | null = null;
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    effect(() => {
-      const isLoading = this.loading();
-      if (isLoading) {
-        if (this._hideTimer) { clearTimeout(this._hideTimer); this._hideTimer = null; }
-        this.effectiveLoading.set(true);
-      } else if (this.minLoadingMs() > 0 && this.effectiveLoading()) {
-        this._hideTimer = setTimeout(() => {
-          this.effectiveLoading.set(false);
-          this._hideTimer = null;
-        }, this.minLoadingMs());
-      }
-    });
-
-    destroyRef.onDestroy(() => {
-      if (this._hideTimer) clearTimeout(this._hideTimer);
-    });
-  }
+  protected readonly effectiveLoading = minimumLoading(this.loading, this.minLoadingMs);
 
   // ── Actions ──
   actionClick = output<{ action: string; row: T }>();

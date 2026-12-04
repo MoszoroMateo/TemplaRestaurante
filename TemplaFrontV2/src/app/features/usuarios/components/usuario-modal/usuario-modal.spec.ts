@@ -17,9 +17,9 @@ describe('UsuarioModalComponent', () => {
     const component = fixture.componentInstance;
 
     // Set inputs
-    (fixture.componentInstance as any).isEditMode = isEditMode;
-    (fixture.componentInstance as any).usuarioData = usuarioData;
-    (fixture.componentInstance as any).personas = personas;
+    fixture.componentRef.setInput('isEditMode', isEditMode);
+    fixture.componentRef.setInput('usuarioData', usuarioData);
+    fixture.componentRef.setInput('personas', personas);
     fixture.detectChanges();
 
     return { component, fixture };
@@ -68,8 +68,11 @@ describe('UsuarioModalComponent', () => {
 
   it('should not require password on edit mode', () => {
     const userData: UsuarioDTO = {
-      id: 1, username: 'admin', rolUsuario: RolUsuario.ADMINISTRADOR,
-      activo: true, personaNombre: 'Admin',
+      id: 1,
+      username: 'admin',
+      rolUsuario: RolUsuario.ADMINISTRADOR,
+      activo: true,
+      personaNombre: 'Admin',
     };
     const { component } = createComponent(true, userData);
     const passwordCtrl = (component as any).form.get('password');
@@ -78,8 +81,11 @@ describe('UsuarioModalComponent', () => {
 
   it('should patch form values in edit mode', () => {
     const userData: UsuarioDTO = {
-      id: 1, username: 'admin', rolUsuario: RolUsuario.ADMINISTRADOR,
-      activo: true, personaNombre: 'Admin',
+      id: 1,
+      username: 'admin',
+      rolUsuario: RolUsuario.ADMINISTRADOR,
+      activo: true,
+      personaNombre: 'Admin',
     };
     const { component } = createComponent(true, userData);
 
@@ -92,7 +98,7 @@ describe('UsuarioModalComponent', () => {
   it('should emit save with UsuarioCreateDTO on create submit', () => {
     const { component } = createComponent();
     let emitted: any = null;
-    component.save.subscribe(e => emitted = e);
+    component.save.subscribe((e) => (emitted = e));
 
     (component as any).form.patchValue({
       username: 'newuser',
@@ -112,12 +118,15 @@ describe('UsuarioModalComponent', () => {
 
   it('should emit save with UsuarioUpdateDTO on edit submit', () => {
     const userData: UsuarioDTO = {
-      id: 1, username: 'admin', rolUsuario: RolUsuario.ADMINISTRADOR,
-      activo: true, personaNombre: 'Admin',
+      id: 1,
+      username: 'admin',
+      rolUsuario: RolUsuario.ADMINISTRADOR,
+      activo: true,
+      personaNombre: 'Admin',
     };
     const { component } = createComponent(true, userData);
     let emitted: any = null;
-    component.save.subscribe(e => emitted = e);
+    component.save.subscribe((e) => (emitted = e));
 
     (component as any).form.patchValue({
       username: 'admin-updated',
@@ -136,7 +145,7 @@ describe('UsuarioModalComponent', () => {
   it('should NOT emit save when form is invalid', () => {
     const { component } = createComponent();
     let emitted = false;
-    component.save.subscribe(() => emitted = true);
+    component.save.subscribe(() => (emitted = true));
 
     (component as any).onSubmit(); // form is empty/invalid
     expect(emitted).toBe(false);
@@ -147,7 +156,7 @@ describe('UsuarioModalComponent', () => {
   it('should emit cancel when onCancel is called', () => {
     const { component } = createComponent();
     let emitted = false;
-    component.cancel.subscribe(() => emitted = true);
+    component.cancel.subscribe(() => (emitted = true));
 
     (component as any).onCancel();
     expect(emitted).toBe(true);

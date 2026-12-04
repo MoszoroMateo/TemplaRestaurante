@@ -2,6 +2,15 @@
 
 This checklist outlines how to safely port business logic and assets from the old codebase (`C:\A PROGRAMACION\TemplaFront`) to the modern, clean `TemplaFrontV2`.
 
+## Implementation status — 2026-12-04
+
+- The V2 `Dishes` catalogue is implemented at `/platos`, with lazy routing and the existing `canViewPlatos` permission.
+- Includes server search/type/availability filters, pagination, create/edit recipe forms, optional photo selection and preview, availability warnings and logical removal.
+- Uses standalone OnPush components, Signals, typed Reactive Forms, Tailwind design tokens, a native modal dialog and Vitest tests.
+- API contracts remain compatible: create ingredients use `id`; update ingredients use `idProducto`; photo requests use multipart form data.
+- Image storage is still pending: the current backend `S3Service` runs in FAKE mode and returns a `/fake/` URL without persisting the file. Cloudflare R2 has not been implemented by this frontend migration.
+- The phase checkboxes below are the original roadmap, not an up-to-date inventory of implemented modules. Menus, ordering and reporting remain separate migrations.
+
 ---
 
 ## 1. Migration Protocol (The "Port-and-Upgrade" Rule)
