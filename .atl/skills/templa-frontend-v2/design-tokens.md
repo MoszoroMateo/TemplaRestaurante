@@ -9,7 +9,8 @@ Tailwind v4 is configured in `src/styles.css` under `@theme`. Here are the class
 |---|---|---|---|
 | **Clay** (Primary) | `bg-primary`, `text-primary` | `#C07A50` | Buttons, active states, links, highlights |
 | **Linen** (Bg) | `bg-bg`, `text-bg` | `#F6F4F0` | Light backgrounds, page container backgrounds |
-| **Pure White** (Surface) | `bg-surface` | `#FFFFFF` | Form inputs, cards, tables, modal content |
+| **Warm Ivory** (Surface) | `bg-surface` | `#F9F7F2` | Form inputs, cards, tables, modal content |
+| **Warm Ivory** (White compatibility) | `bg-white`, `text-white`, `border-white` | `#F9F7F2` | Existing white utilities and their opacity variants; never introduce pure-white literals |
 | **Deep Forest** (Text) | `text-deep` | `#1A2F24` | Main headings, body text, dark buttons, brand logo |
 | **Sage** (Muted) | `text-muted`, `border-muted` | `#828C85` | Placeholders, inactive borders, secondary meta text |
 | **Leaf** (Accent) | `bg-accent`, `text-accent` | `#2E5C40` | Success states, highlights, success messages |

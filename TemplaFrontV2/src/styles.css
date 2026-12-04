@@ -4,7 +4,9 @@
   --color-primary:       #C07A50;
   --color-primary-hover: #A86742;
   --color-bg:            #F6F4F0;
-  --color-surface:       #FFFFFF;
+  --color-surface:       #F9F7F2;
+  /* Keep existing white utilities aligned with the warm surface palette. */
+  --color-white:         #F9F7F2;
   --color-deep:          #1A2F24;
   --color-muted:         #828C85;
   --color-accent:        #2E5C40;
@@ -18,4 +20,22 @@
   --font-heading: 'Lora', serif;
   --font-body:    'DM Sans', sans-serif;
   --font-nav:     'Space Grotesk', sans-serif;
+}
+
+/* SweetAlert supplies its own white defaults outside Tailwind's theme. */
+.swal2-container {
+  --swal2-background: var(--color-surface);
+  --swal2-color: var(--color-deep);
+  --swal2-input-background: var(--color-bg);
+  --swal2-validation-message-background: var(--color-bg);
+  --swal2-validation-message-color: var(--color-deep);
+  --swal2-confirm-button-color: var(--color-white);
+  --swal2-deny-button-color: var(--color-white);
+  --swal2-cancel-button-color: var(--color-white);
+}
+
+.swal2-container .swal2-validation-message::before,
+.swal2-container .swal2-popup .swal2-progress-steps .swal2-progress-step,
+.swal2-container .swal2-popup .swal2-progress-steps .swal2-progress-step ~ .swal2-progress-step {
+  color: var(--color-white);
 }

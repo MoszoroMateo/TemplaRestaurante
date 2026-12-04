@@ -68,7 +68,8 @@ All tokens are defined in `styles.css` via Tailwind v4's `@theme` directive. Val
 | Token | Hex | Purpose |
 |---|---|---|
 | `--color-bg` | `#F6F4F0` | Page/screen background — warm off-white |
-| `--color-surface` | `#FFFFFF` | Cards, modals, table containers — pure white |
+| `--color-surface` | `#F9F7F2` | Warm ivory for cards, modals and table containers |
+| `--color-white` | `#F9F7F2` | Warm ivory for existing Tailwind white utilities, including opacity variants and inverse text |
 
 ### Text & Structure
 
@@ -144,6 +145,8 @@ All tokens are defined in `styles.css` via Tailwind v4's `@theme` directive. Val
 No tablet-specific breakpoint yet — `md` covers both tablet and desktop.
 
 ### Card / container pattern
+
+Use warm ivory instead of pure white throughout the active frontend. Both `surface` and the Tailwind `white` token resolve to `#F9F7F2`; existing translucent white utilities inherit this tint. SweetAlert dialogs also use these tokens. Preserve the linen page background `#F6F4F0`.
 
 Components use a "glassmorphism light" aesthetic:
 - `bg-white/40 backdrop-blur-md border border-white/20 shadow-sm`
@@ -302,12 +305,12 @@ These are identified in the current codebase and should be avoided going forward
 
 | Pair | Ratio (approx) | Verdict |
 |---|---|---|
-| `#1A2F24` (deep) on `#F6F4F0` (bg) | ~9.5:1 | ✅ Passes WCAG AAA |
-| `#C07A50` (primary) on `#FFFFFF` (white) | ~2.6:1 | ⚠️ **Fails** AA for body text. Only use for large/display text, decorative elements, or with backgrounds that boost contrast. |
-| `#FFFFFF` on `#C07A50` (primary bg) | ~2.6:1 | ⚠️ Fails AA for body text. Fine for large buttons (15px semibold or larger). |
-| `#828C85` (muted) on `#F6F4F0` (bg) | ~2.3:1 | ⚠️ Fails AA. Currently used for secondary text — needs a darker value for readability. |
-| `#FFFFFF` on `#1A2F24` (deep bg) | ~9.7:1 | ✅ Passes WCAG AAA |
-| `#FFFFFF` on `#D93838` (error) | ~4.1:1 | ✅ Passes AA (large text only) |
+| `#1A2F24` (deep) on `#F6F4F0` (bg) | ~13.0:1 | ✅ Passes WCAG AAA |
+| `#C07A50` (primary) on `#F9F7F2` (ivory) | ~3.2:1 | ⚠️ Fails AA for normal text; passes for large text. |
+| `#F9F7F2` on `#C07A50` (primary bg) | ~3.2:1 | ⚠️ Fails AA for normal text; passes for large text. |
+| `#828C85` (muted) on `#F6F4F0` (bg) | ~3.2:1 | ⚠️ Fails AA for normal text; passes for large text. |
+| `#F9F7F2` on `#1A2F24` (deep bg) | ~13.3:1 | ✅ Passes WCAG AAA |
+| `#F9F7F2` on `#D93838` (error) | ~4.3:1 | ✅ Passes AA for large text only |
 
 **Gaps identified**:
 - Muted text (#828C85) on the warm background (#F6F4F0) does not meet AA minimum contrast.
