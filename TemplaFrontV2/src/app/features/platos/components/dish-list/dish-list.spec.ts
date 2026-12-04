@@ -56,7 +56,6 @@ describe('DishListComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Clear filters');
     const badge = fixture.nativeElement.querySelector('article .absolute.top-3.right-3');
     expect(badge.textContent).toContain('Available');
-    expect(badge.classList.contains('bg-accent')).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Risotto');
     expect(fixture.nativeElement.textContent).toContain('Main course');
     expect(fixture.nativeElement.textContent).toContain('Ingredient #3');

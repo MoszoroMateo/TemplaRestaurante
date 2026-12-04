@@ -232,6 +232,10 @@ Use `app-kpi-card` across Staff, Users, Products and Dishes:
 - Display an unavailable total as `—`, rather than presenting the current page count as a global total.
 - The main scroll container reserves its scrollbar gutter to avoid horizontal shifts when result counts change.
 
+### Availability badges
+
+Dish availability badges use the KPI palette: `bg-accent/20 text-accent` for available and `bg-error/20 text-error-strong` for unavailable, with a subtle border and a current-color indicator. Keep a solid `bg-surface` underlay so photographs cannot reduce text contrast. `--color-error-strong: #982828` provides a darker red for small status text.
+
 ### Buttons
 
 | Type | Styles |

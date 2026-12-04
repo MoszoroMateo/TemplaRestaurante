@@ -178,12 +178,18 @@
             [attr.aria-labelledby]="'dish-title-' + dish.idPlato"
           >
             <div class="relative aspect-[16/10] overflow-hidden bg-bg">
-              <span
-                class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 border border-white/30 px-3 py-2 font-nav text-[10px] font-semibold tracking-wider uppercase shadow-sm"
-                [class]="dish.disponible ? 'bg-accent text-white' : 'bg-error text-white'"
-              >
-                <span class="h-1.5 w-1.5 bg-white" aria-hidden="true"></span
-                >{{ dish.disponible ? 'Available' : 'Unavailable' }}
+              <span class="absolute top-3 right-3 z-10 bg-surface shadow-sm">
+                <span
+                  class="inline-flex items-center gap-1.5 border px-3 py-2 font-nav text-[10px] font-semibold tracking-wider uppercase"
+                  [class]="
+                    dish.disponible
+                      ? 'border-accent/25 bg-accent/20 text-accent'
+                      : 'border-error/25 bg-error/20 text-error-strong'
+                  "
+                >
+                  <span class="h-1.5 w-1.5 bg-current" aria-hidden="true"></span
+                  >{{ dish.disponible ? 'Available' : 'Unavailable' }}
+                </span>
               </span>
               @if (dish.foto && !failedPhotos().has(dish.idPlato)) {
                 <img
