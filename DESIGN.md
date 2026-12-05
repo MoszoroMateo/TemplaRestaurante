@@ -173,7 +173,7 @@ Styling: header row uses `bg-deep text-white`, body rows use `divide-y divide-mu
 
 The generic control is `app-view-toggle`; its inputs are `view` (`cards` or `list`) and `controls` (the catalogue element ID), and it emits `viewChange`. Keep its surrounding label in `app-filter-field`, as with other filters.
 
-Create screen-local state with `createViewPreference(storageKey, defaultView?)` from `shared/view/view-preference`. It exposes the readonly `view` signal and `setView`, restores storage synchronously and keeps working in memory if storage is blocked. Use a distinct key per screen: Dishes retains `templa:dishes:view`; Menus can use `templa:menus:view` when implemented. Card/row content and loading templates remain feature-specific.
+Create screen-local state with `createViewPreference(storageKey, defaultView?)` from `shared/view/view-preference`. It exposes the readonly `view` signal and `setView`, restores storage synchronously and keeps working in memory if storage is blocked. Use a distinct key per screen: Dishes uses `templa:dishes:view` and Menus uses `templa:menus:view`. Card/row content and loading templates remain feature-specific.
 
 Example for a future catalogue:
 
@@ -193,6 +193,15 @@ readonly presentation = createViewPreference('templa:menus:view');
 - Both views share typed templates for the photo, category, availability, recipe and actions. Keep the existing category palette and green/red availability badges identical in both views.
 - Switching views preserves filters, the current page, loaded data and photo fallbacks; it does not fetch again. Both views use the same page size (12), KPI totals, empty/error states and pager.
 - Skeletons match the selected layout and retain the shared loading delay. The list uses a semantic table with a dark green header; on narrow screens, its labelled, keyboard-focusable container scrolls horizontally without widening the page.
+
+### Menus catalogue
+
+- Menus uses the shared cards/list toggle with its own `templa:menus:view` preference. Both layouts share content, dates, active/inactive badges and actions; status and serving dates are separate concepts.
+- The catalogue shows global Total/Active/Inactive KPIs alongside current-page values, server search/status filters and 12 records per page. Controls follow the same 44px filter standard.
+- Create/edit forms include a name, description, ARS price, start date, optional inclusive end date, and a composition of dishes, beverages and sides. Dish and product IDs use distinct keys, even when their numeric values match. Preserve missing or inactive references during edits; never substitute dummy items or silently discard them.
+- Administrators and managers have create/edit/status controls. Clients permitted by the existing menu guard receive a read-only detail view.
+- Use `app-status-badge` for the shared muted green/red state treatment and `app-catalogue-skeleton` for cards/list loading presentation; the screen owns the minimum delay.
+- Menu removal is not exposed: the backend's legacy “baja” operation is another deactivation, not deletion. Keep status changes explicit and display activation stock warnings as text.
 
 ### FilterGroup (`app-filter-group`)
 

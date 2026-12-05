@@ -5,6 +5,10 @@ import Templa.Tesis.App.entities.MenuEntity;
 import Templa.Tesis.App.entities.PlatoEntity;
 import Templa.Tesis.App.entities.ProductoEntity;
 import Templa.Tesis.App.servicies.impl.MenuCatalogueService;
+import Templa.Tesis.App.controllers.MenuCatalogueController;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -23,7 +27,7 @@ class MenuCatalogueRepositoryTest {
     @Autowired ProductoRepository products;
 
     @Test
-    void countsMenusAcrossPagesAndReturnsZerosWhenEmpty() {
+    void countsMenusAcrossPagesAndReturnsZerosWhenEmpty() throws Exception {
         assertEquals(0, menus.catalogueStats().getTotal());
         assertEquals(0, menus.catalogueStats().getActive());
         assertEquals(0, menus.catalogueStats().getInactive());
@@ -37,10 +41,16 @@ class MenuCatalogueRepositoryTest {
         assertEquals(16, stats.getTotal());
         assertEquals(10, stats.getActive());
         assertEquals(6, stats.getInactive());
+        var mvc = MockMvcBuilders.standaloneSetup(
+                new MenuCatalogueController(new MenuCatalogueService(menus, dishes, products))).build();
+        mvc.perform(get("/api/menu/stats")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(16))
+                .andExpect(jsonPath("$.active").value(10))
+                .andExpect(jsonPath("$.inactive").value(6));
     }
 
     @Test
-    void resolvesEligibleItemsIncludingInactiveOnesButExcludesSuppliesAndRemovedDishes() {
+    void resolvesEligibleItemsIncludingInactiveOnesButExcludesSuppliesAndRemovedDishes() throws Exception {
         for (int i = 0; i < 2; i++) {
             PlatoEntity dish = new PlatoEntity();
             dish.setNombre("Dish " + i);
@@ -65,5 +75,12 @@ class MenuCatalogueRepositoryTest {
         assertTrue(items.stream().noneMatch(item -> item.tipo().equals("INSUMO")));
         assertTrue(items.stream().noneMatch(item -> item.nombre().equals("Dish 1")));
         assertTrue(items.stream().noneMatch(item -> item.disponible()));
+        var mvc = MockMvcBuilders.standaloneSetup(
+                new MenuCatalogueController(new MenuCatalogueService(menus, dishes, products))).build();
+        mvc.perform(get("/api/menu/items")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$[0].tipo").value("PLATO"))
+                .andExpect(jsonPath("$[0].nombre").value("Dish 0"))
+                .andExpect(jsonPath("$[0].disponible").value(false));
     }
 }
