@@ -1,7 +1,8 @@
+import { CatalogueSelectComponent } from '../../../../shared/components/catalogue-select/catalogue-select';
 import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
 import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
 import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
-import { Component, input, output, OnInit } from '@angular/core';
+import { Component, computed, input, output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UsuarioDTO, UsuarioCreateDTO, UsuarioUpdateDTO, RolUsuario } from '../../models/usuario.model';
@@ -9,7 +10,7 @@ import { UsuarioDTO, UsuarioCreateDTO, UsuarioUpdateDTO, RolUsuario } from '../.
 @Component({
   selector: 'app-usuario-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
+  imports: [CatalogueSelectComponent, CommonModule, ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
   templateUrl: './usuario-modal.html',
 })
 export class UsuarioModalComponent implements OnInit {
@@ -17,6 +18,7 @@ export class UsuarioModalComponent implements OnInit {
   isEditMode = input(false);
   usuarioData = input<UsuarioDTO | undefined>();
   personas = input<{ dni: number; nombre: string }[]>([]);
+  protected readonly personOptions = computed(() => this.personas().map(person => ({ value: person.dni, label: person.nombre, description: 'DNI: ' + person.dni })));
   saving = input(false);
   apiError = input<string | null>(null);
 

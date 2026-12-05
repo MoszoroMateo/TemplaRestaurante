@@ -420,6 +420,14 @@ This should be added to `styles.css` as a global safe-guard.
 
 ---
 
+## Shared catalogue form controls
+
+- Use `app-catalogue-select` for catalogue dropdowns: a 44px trigger, terracotta focus and active option, selected checkmark, optional descriptions and grouped options. Typing filters options without changing the stored value; only choosing an option updates the form. Numeric IDs retain their type.
+- The selector implements Angular forms and the ARIA combobox keyboard pattern (arrows, Home/End, Enter, Tab and Escape). Its native popover stays above scrollable dialogs and fits the viewport. Escape closes the options first; disabled controls and unavailable items cannot be selected.
+- Use the native `button[appAddContent]` for secondary composition actions such as Add ingredient and Add item. It shares the plus icon, height, border, hover and disabled states; domain-specific actions remain in their feature.
+- Use `h3[appFormSection]` for icon-led section headings and dividers. Dishes and Menus use the existing background token for their header, footer and subtle section panels; global surface and background colours stay unchanged.
+- Dishes category KPIs use the matching category badge palette. Global counts include available and unavailable dishes, exclude removed dishes, and remain independent of filters and pagination. The opposite end of each card shows the count on the current page. Menus has no category KPIs.
+
 ## File organization
 
 ```

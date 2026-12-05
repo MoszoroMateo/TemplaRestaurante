@@ -1,7 +1,8 @@
+import { CatalogueSelectComponent } from '../../../../shared/components/catalogue-select/catalogue-select';
 import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
 import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
 import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
-import { Component, input, output, OnInit } from '@angular/core';
+import { Component, computed, input, output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProductoDTO, PostProductoDTO, TipoProducto, UnidadMedida } from '../../models/producto.model';
@@ -9,7 +10,7 @@ import { ProductoDTO, PostProductoDTO, TipoProducto, UnidadMedida } from '../../
 @Component({
   selector: 'app-producto-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
+  imports: [CatalogueSelectComponent, CommonModule, ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
   templateUrl: './producto-modal.html',
 })
 export class ProductoModalComponent implements OnInit {
@@ -38,6 +39,9 @@ export class ProductoModalComponent implements OnInit {
   protected readonly UnidadMedida = UnidadMedida;
   protected readonly tipos = Object.values(TipoProducto);
   protected readonly unidades = Object.values(UnidadMedida);
+  protected readonly unitOptions = this.unidades.map(value => ({ value,
+    label: value === 'KILOGRAMO' ? 'Kilogram' : value === 'LITRO' ? 'Liter' : value === 'GRAMO' ? 'Gram' : 'Unit',
+  }));
 
   protected readonly closeGuard = createFormCloseGuard({
     value: () => this.form.getRawValue(),
