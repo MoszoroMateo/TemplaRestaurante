@@ -14,6 +14,7 @@ import java.util.Optional;
 
 @Repository
 public interface PlatoRepository extends JpaRepository<PlatoEntity, Integer>, JpaSpecificationExecutor<PlatoEntity> {
+    List<PlatoEntity> findByFechaBajaIsNullOrderByNombreAsc();
     @Query("""
         SELECT count(p) AS total,
           coalesce(sum(CASE WHEN p.disponible = true THEN 1 ELSE 0 END), 0) AS available,

@@ -14,6 +14,7 @@ import java.util.Optional;
 
 @Repository
 public interface ProductoRepository extends JpaRepository<ProductoEntity,Integer>, JpaSpecificationExecutor<ProductoEntity> {
+    List<ProductoEntity> findByTipoNotOrderByNombreAsc(Templa.Tesis.App.Enums.TipoProducto tipo);
 
     ProductoEntity findByNombre(String nombre);
 

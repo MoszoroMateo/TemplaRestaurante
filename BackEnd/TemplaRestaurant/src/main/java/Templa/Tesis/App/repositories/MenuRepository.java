@@ -13,6 +13,14 @@ import java.util.List;
 @Repository
 public interface MenuRepository extends JpaRepository<MenuEntity,Integer> {
 
+    @Query("""
+        SELECT count(m) AS total,
+          coalesce(sum(CASE WHEN m.activo = true THEN 1 ELSE 0 END), 0) AS active,
+          coalesce(sum(CASE WHEN m.activo = false THEN 1 ELSE 0 END), 0) AS inactive
+        FROM MenuEntity m
+        """)
+    Templa.Tesis.App.dtos.MenuStatsDTO catalogueStats();
+
     @Query("SELECT m FROM MenuEntity m WHERE " +
            "(:buscarFiltro IS NULL OR LOWER(m.nombre) LIKE LOWER(CONCAT('%', :buscarFiltro, '%')) OR " +
            "LOWER(m.descripcion) LIKE LOWER(CONCAT('%', :buscarFiltro, '%'))) AND " +
