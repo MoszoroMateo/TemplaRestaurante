@@ -1,0 +1,208 @@
+@if (view() === 'cards') {
+  <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    @for (menu of menus(); track menu.id) {
+      <article
+        [attr.aria-labelledby]="'menu-title-' + menu.id"
+        class="flex min-w-0 flex-col border border-muted/15 bg-surface shadow-sm"
+      >
+        <div
+          class="flex items-center justify-between gap-3 border-b border-muted/10 bg-primary/5 px-5 py-4"
+        >
+          <span
+            class="flex items-center gap-2 font-nav text-[10px] tracking-widest text-primary uppercase"
+            ><svg lucideBookOpen class="h-4 w-4" aria-hidden="true"></svg> Menu</span
+          >
+          <app-status-badge [active]="menu.activo" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <h2 [id]="'menu-title-' + menu.id" class="font-heading text-xl leading-snug text-deep">
+              {{ menu.nombre }}
+            </h2>
+            <p class="font-nav text-sm font-medium whitespace-nowrap text-primary">
+              {{ price(menu.precio) }}
+            </p>
+          </div>
+          <p class="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-muted">
+            {{ menu.descripcion || 'A selection for your table.' }}
+          </p>
+          <div class="mt-4 border-t border-muted/10 pt-3">
+            <ng-container
+              [ngTemplateOutlet]="dates"
+              [ngTemplateOutletContext]="{ $implicit: menu }"
+            />
+          </div>
+          <div class="mt-4 border-t border-muted/10 pt-3">
+            <ng-container
+              [ngTemplateOutlet]="contents"
+              [ngTemplateOutletContext]="{ $implicit: menu }"
+            />
+          </div>
+          <div class="mt-auto flex justify-end border-t border-muted/10 pt-4">
+            <ng-container
+              [ngTemplateOutlet]="actions"
+              [ngTemplateOutletContext]="{ $implicit: menu }"
+            />
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+} @else {
+  <div
+    role="region"
+    aria-label="Menu list"
+    tabindex="0"
+    class="overflow-x-auto border border-muted/15 bg-surface shadow-sm focus-visible:outline-2 focus-visible:outline-primary"
+  >
+    <table class="w-full min-w-[960px] border-collapse text-left">
+      <caption class="sr-only">
+        Menus — list view
+      </caption>
+      <thead>
+        <tr
+          class="bg-deep font-nav text-[11px] font-semibold tracking-[0.15em] text-white uppercase"
+        >
+          @for (
+            column of ['Menu', 'Dates', 'Contents', 'Price', 'Status', 'Actions'];
+            track column
+          ) {
+            <th
+              scope="col"
+              class="px-5 py-4"
+              [class.text-right]="column === 'Price' || column === 'Actions'"
+            >
+              {{ column }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-muted/10">
+        @for (menu of menus(); track menu.id) {
+          <tr class="text-sm text-deep hover:bg-bg/40">
+            <td class="min-w-56 max-w-xs px-5 py-4 align-top">
+              <h2 class="font-heading text-lg">{{ menu.nombre }}</h2>
+              <p class="mt-1 line-clamp-2 text-xs leading-5 text-muted">{{ menu.descripcion }}</p>
+            </td>
+            <td class="px-5 py-4 align-top">
+              <ng-container
+                [ngTemplateOutlet]="dates"
+                [ngTemplateOutletContext]="{ $implicit: menu }"
+              />
+            </td>
+            <td class="min-w-48 max-w-64 px-5 py-4 align-top">
+              <ng-container
+                [ngTemplateOutlet]="contents"
+                [ngTemplateOutletContext]="{ $implicit: menu }"
+              />
+            </td>
+            <td
+              class="px-5 py-4 text-right align-top font-nav font-medium whitespace-nowrap text-primary"
+            >
+              {{ price(menu.precio) }}
+            </td>
+            <td class="px-5 py-4 align-top"><app-status-badge [active]="menu.activo" /></td>
+            <td class="px-5 py-3 align-top">
+              <div class="flex justify-end">
+                <ng-container
+                  [ngTemplateOutlet]="actions"
+                  [ngTemplateOutletContext]="{ $implicit: menu }"
+                />
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+<ng-template #dates appMenuTemplate let-menu>
+  <p class="mb-2 font-nav text-[9px] font-semibold tracking-widest text-muted uppercase">
+    Serving dates
+  </p>
+  <p class="text-xs whitespace-nowrap text-deep/75">
+    {{ date(menu.disponibleDesde) }} → {{ date(menu.disponibleHasta) }}
+  </p>
+  <p
+    class="mt-1 text-xs"
+    [class]="
+      period(menu) === 'Expired'
+        ? 'text-error-strong'
+        : period(menu) === 'Scheduled'
+          ? 'text-primary'
+          : 'text-muted'
+    "
+  >
+    {{ period(menu) === 'Current' ? 'In date range' : period(menu) }}
+  </p>
+</ng-template>
+<ng-template #contents appMenuTemplate let-menu>
+  <p class="mb-2 font-nav text-[9px] font-semibold tracking-widest text-muted uppercase">
+    Includes · {{ keys(menu).length }} items
+  </p>
+  <ul class="space-y-1 text-xs text-deep/75">
+    @for (key of keys(menu).slice(0, 3); track $index) {
+      <li class="truncate" [title]="name(key, items())">{{ name(key, items()) }}</li>
+    } @empty {
+      <li>No items recorded</li>
+    }
+  </ul>
+  @if (keys(menu).length > 3) {
+    <button
+      type="button"
+      (click)="details.emit(menu)"
+      class="mt-1 min-h-8 cursor-pointer text-xs text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      +{{ keys(menu).length - 3 }} more items
+    </button>
+  }
+</ng-template>
+<ng-template #actions appMenuTemplate let-menu>
+  <div>
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        (click)="details.emit(menu)"
+        [attr.aria-label]="'View ' + menu.nombre"
+        title="View menu"
+        class="flex h-10 w-10 cursor-pointer items-center justify-center text-muted hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <svg lucideEye class="h-4 w-4" aria-hidden="true"></svg>
+      </button>
+      @if (canManage()) {
+        <button
+          type="button"
+          (click)="edit.emit(menu)"
+          [disabled]="busy() !== null"
+          [attr.aria-label]="'Edit ' + menu.nombre"
+          title="Edit menu"
+          class="flex h-10 w-10 cursor-pointer items-center justify-center text-muted hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+        >
+          <svg lucidePencil class="h-4 w-4" aria-hidden="true"></svg>
+        </button>
+        <button
+          type="button"
+          (click)="toggle.emit(menu)"
+          [disabled]="busy() !== null"
+          [attr.aria-label]="(menu.activo ? 'Deactivate: ' : 'Activate: ') + menu.nombre"
+          [title]="menu.activo ? 'Deactivate menu' : 'Activate menu'"
+          [class]="
+            menu.activo
+              ? 'hover:bg-error/5 hover:text-error'
+              : 'hover:bg-accent/10 hover:text-accent'
+          "
+          class="flex h-10 w-10 cursor-pointer items-center justify-center text-muted focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+        >
+          @if (menu.activo) {
+            <svg lucideBan class="h-4 w-4" aria-hidden="true"></svg>
+          } @else {
+            <svg lucideCheck class="h-4 w-4" aria-hidden="true"></svg>
+          }
+        </button>
+      }
+    </div>
+    @if (busy() === menu.id) {
+      <p role="status" class="mt-2 text-right text-xs text-muted">Updating menu…</p>
+    }
+  </div>
+</ng-template>
