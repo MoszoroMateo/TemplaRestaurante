@@ -12,9 +12,14 @@
       type="button"
       (click)="openNew()"
       [disabled]="busyDish() !== null"
-      class="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none bg-primary px-7 font-nav text-[11px] font-semibold tracking-[0.15em] text-white uppercase hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+      class="group relative inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-none bg-primary px-7 font-nav text-[11px] font-semibold tracking-[0.15em] text-white uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
     >
-      <svg lucidePlus class="h-4 w-4" aria-hidden="true"></svg> New Dish
+      <span
+        class="absolute inset-0 origin-bottom scale-y-0 bg-primary-hover transition-transform duration-300 ease-out group-hover:scale-y-100 motion-reduce:transition-none"
+        aria-hidden="true"
+      ></span>
+      <svg lucidePlus class="relative z-10 h-4 w-4" aria-hidden="true"></svg>
+      <span class="relative z-10">New Dish</span>
     </button>
   </header>
 
