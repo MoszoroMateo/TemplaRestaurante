@@ -4,6 +4,22 @@ import { Dish, DishType } from '../../models/dish.model';
 import { TipoProducto, UnidadMedida } from '../../../productos/models/producto.model';
 
 describe('DishModalComponent', () => {
+  it('selects numeric ingredient IDs and adds rows without submitting the form', async () => {
+    const fixture = await setup();
+    const component = fixture.componentInstance;
+    const save = vi.fn();
+    component.save.subscribe(save);
+    fixture.nativeElement.querySelector('#ingredient-0').click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('#ingredient-0-options-0').click();
+    fixture.detectChanges();
+    expect(component.rows()[0].controls.idProducto.value).toBe(3);
+    fixture.nativeElement.querySelector('button[appAddContent]').click();
+    fixture.detectChanges();
+    expect(component.rows()).toHaveLength(2);
+    expect(save).not.toHaveBeenCalled();
+    expect(component.form.controls.nombre.touched).toBe(false);
+  });
   it('keeps the editor open when the file picker emits a bubbling cancel event', async () => {
     const fixture = await setup();
     const cancel = vi.fn();

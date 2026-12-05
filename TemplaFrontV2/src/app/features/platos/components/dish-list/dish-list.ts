@@ -1,3 +1,4 @@
+import { CatalogueSelectComponent } from '../../../../shared/components/catalogue-select/catalogue-select';
 import { FilterFieldComponent } from '../../../../shared/components/filter-field/filter-field';
 import {
   ChangeDetectionStrategy,
@@ -8,7 +9,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, finalize, Subscription } from 'rxjs';
@@ -41,6 +42,8 @@ import { createViewPreference } from '../../../../shared/view/view-preference';
   selector: 'app-dish-list',
   imports: [
     ReactiveFormsModule,
+    FormsModule,
+    CatalogueSelectComponent,
     NgTemplateOutlet,
     DishTemplateDirective,
     KpiCardComponent,
@@ -86,7 +89,7 @@ export class DishListComponent implements OnInit {
   readonly ingredientsLoading = signal(false);
   readonly ingredientsError = signal<string | null>(null);
   readonly failedPhotos = signal<Set<number>>(new Set());
-  protected readonly types = DISH_TYPES;
+  protected readonly categoryOptions = [{ value: '', label: 'All categories' }, ...DISH_TYPES];
   protected readonly typeKpis = computed(() => {
     const stats = this.catalogue.stats();
     return [

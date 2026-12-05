@@ -22,6 +22,9 @@ import { DISH_TYPES, Dish, DishSaveEvent, DishType } from '../../models/dish.mod
 import { ProductoDTO, UnidadMedida } from '../../../productos/models/producto.model';
 import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
 import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
+import { CatalogueSelectComponent } from '../../../../shared/components/catalogue-select/catalogue-select';
+import { AddContentButtonComponent } from '../../../../shared/components/add-content-button/add-content-button';
+import { FormSectionHeadingComponent } from '../../../../shared/components/form-section-heading/form-section-heading';
 import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
 
 const notBlank = (control: AbstractControl): ValidationErrors | null =>
@@ -46,7 +49,14 @@ function uniqueIngredients(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-dish-modal',
-  imports: [ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
+  imports: [
+    ReactiveFormsModule,
+    FormDialogDirective,
+    DiscardChangesComponent,
+    CatalogueSelectComponent,
+    AddContentButtonComponent,
+    FormSectionHeadingComponent,
+  ],
   templateUrl: './dish-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -65,7 +75,27 @@ export class DishModalComponent implements OnInit, OnDestroy {
   readonly preview = signal<string | null>(null);
   readonly previewFailed = signal(false);
   private objectUrl?: string;
-  protected readonly types = DISH_TYPES;
+  protected readonly categoryOptions = DISH_TYPES;
+  protected readonly ingredientOptions = computed(() => [
+    ...this.ingredients()
+      .filter((product): product is ProductoDTO & { id: number } => typeof product.id === 'number')
+      .map((product) => ({
+        value: product.id,
+        label: product.nombre,
+        description:
+          this.unitLabel(product.unidadMedida) +
+          (!product.activo
+            ? ' · Inactive'
+            : product.stockActual <= product.stockMinimo
+              ? ' · Low stock'
+              : ''),
+      })),
+    ...[...new Set(this.missingIngredients())].map((id) => ({
+      value: id,
+      label: 'Ingredient #' + id,
+      description: 'Not in catalogue',
+    })),
+  ]);
   readonly form = new FormGroup({
     nombre: new FormControl('', {
       nonNullable: true,

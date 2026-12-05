@@ -83,19 +83,13 @@
             /></div
         ></app-filter-field>
         <app-filter-field label="Category" controlId="dish-category-filter" class="w-full sm:w-44"
-          ><select
-            #categoryFilter
-            id="dish-category-filter"
-            [value]="catalogue.filters().type"
-            (change)="changeType(categoryFilter.value)"
-            class="h-11 w-full rounded-none border border-muted/20 bg-white/60 px-3 text-sm text-deep outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-          >
-            <option value="">All categories</option>
-            @for (type of types; track type.value) {
-              <option [value]="type.value">{{ type.label }}</option>
-            }
-          </select></app-filter-field
-        >
+          ><app-catalogue-select
+            inputId="dish-category-filter"
+            [ngModel]="catalogue.filters().type"
+            (ngModelChange)="changeType($event)"
+            [options]="categoryOptions"
+            placeholder="Choose a category"
+        /></app-filter-field>
       </div>
       <div class="flex max-w-full flex-wrap items-start gap-3">
         <app-filter-field label="Availability"

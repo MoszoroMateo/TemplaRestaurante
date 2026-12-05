@@ -6,7 +6,7 @@
   class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-none border-0 bg-surface p-0 text-deep shadow-xl backdrop:bg-dark/50 backdrop:backdrop-blur-sm"
 >
   <header
-    class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-muted/15 bg-surface px-5 py-5 md:px-8"
+    class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-muted/15 bg-bg px-5 py-5 md:px-8"
   >
     <div>
       <h2 id="dish-modal-title" class="font-heading text-2xl font-medium italic">
@@ -36,12 +36,7 @@
         </p>
       }
       <section aria-labelledby="dish-details-heading" class="space-y-4">
-        <h3
-          id="dish-details-heading"
-          class="font-nav text-xs font-semibold tracking-widest text-primary uppercase"
-        >
-          01 / Dish details
-        </h3>
+        <h3 appFormSection id="dish-details-heading">Dish details</h3>
         <div>
           <label for="dish-name" class="mb-1.5 block text-sm font-medium"
             >Name <span aria-hidden="true">*</span></label
@@ -96,19 +91,15 @@
             <label for="dish-type" class="mb-1.5 block text-sm font-medium"
               >Category <span aria-hidden="true">*</span></label
             >
-            <select
-              id="dish-type"
+            <app-catalogue-select
+              inputId="dish-type"
               formControlName="tipoPlato"
-              required
-              [attr.aria-invalid]="!!fieldError('tipoPlato')"
-              aria-describedby="dish-type-error"
-              class="h-11 w-full rounded-none border border-muted/30 bg-bg/40 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-            >
-              <option value="" disabled>Select a category</option>
-              @for (type of types; track type.value) {
-                <option [value]="type.value">{{ type.label }}</option>
-              }
-            </select>
+              [options]="categoryOptions"
+              placeholder="Select a category"
+              [required]="true"
+              [invalid]="!!fieldError('tipoPlato')"
+              describedBy="dish-type-error"
+            />
             <p id="dish-type-error" class="mt-1 text-xs text-error">
               {{ fieldError('tipoPlato') }}
             </p>
@@ -118,22 +109,18 @@
 
       <section
         aria-labelledby="dish-recipe-heading"
-        class="space-y-4 border-t border-muted/15 pt-5"
+        class="space-y-4 border border-muted/15 bg-bg/40 p-4"
       >
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h3
-            id="dish-recipe-heading"
-            class="font-nav text-xs font-semibold tracking-widest text-primary uppercase"
-          >
-            02 / Recipe
+          <h3 appFormSection icon="composition" id="dish-recipe-heading" class="min-w-40 flex-1">
+            Recipe
           </h3>
           <button
-            type="button"
+            appAddContent
             (click)="addIngredient()"
-            [disabled]="ingredientsLoading()"
-            class="min-h-10 cursor-pointer px-3 text-sm font-medium text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+            [disabled]="ingredientsLoading() || saving()"
           >
-            + Add ingredient
+            Add ingredient
           </button>
         </div>
         <p class="text-sm text-muted">
@@ -167,31 +154,15 @@
                 <label [for]="'ingredient-' + i" class="mb-1 block text-xs text-muted"
                   >Ingredient {{ i + 1 }}</label
                 >
-                <select
-                  [id]="'ingredient-' + i"
+                <app-catalogue-select
+                  [inputId]="'ingredient-' + i"
                   formControlName="idProducto"
-                  required
-                  [attr.aria-invalid]="
-                    row.controls.idProducto.touched && row.controls.idProducto.invalid
-                  "
-                  class="h-11 w-full min-w-0 rounded-none border border-muted/30 bg-bg/40 px-2 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                >
-                  <option [ngValue]="null" disabled>Select ingredient</option>
-                  @for (product of ingredients(); track product.id) {
-                    <option [ngValue]="product.id">
-                      {{ product.nombre }} ({{ unitLabel(product.unidadMedida) }}){{
-                        !product.activo
-                          ? ' — inactive'
-                          : product.stockActual <= product.stockMinimo
-                            ? ' — low stock'
-                            : ''
-                      }}
-                    </option>
-                  }
-                  @for (id of missingIngredients(); track $index) {
-                    <option [ngValue]="id">Ingredient #{{ id }} — not in catalogue</option>
-                  }
-                </select>
+                  [options]="ingredientOptions()"
+                  placeholder="Select ingredient"
+                  [required]="true"
+                  [unavailable]="ingredientsLoading()"
+                  [invalid]="row.controls.idProducto.touched && row.controls.idProducto.invalid"
+                />
               </div>
               <div>
                 <label [for]="'quantity-' + i" class="mb-1 block text-xs text-muted"
@@ -234,12 +205,12 @@
         }
       </section>
 
-      <section aria-labelledby="dish-photo-heading" class="space-y-4 border-t border-muted/15 pt-5">
-        <h3
-          id="dish-photo-heading"
-          class="font-nav text-xs font-semibold tracking-widest text-primary uppercase"
-        >
-          03 / Photograph <span class="text-muted">— optional</span>
+      <section
+        aria-labelledby="dish-photo-heading"
+        class="space-y-4 border border-muted/15 bg-bg/40 p-4"
+      >
+        <h3 appFormSection icon="photo" id="dish-photo-heading">
+          Photograph <span class="font-normal text-muted">— optional</span>
         </h3>
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
           @if (preview() && !previewFailed()) {
@@ -295,7 +266,7 @@
     </fieldset>
 
     <footer
-      class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-muted/15 bg-surface px-5 py-4 md:px-8"
+      class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-muted/15 bg-bg px-5 py-4 md:px-8"
     >
       <span role="status" class="mr-auto text-sm text-muted">{{
         saving() ? 'Saving dish…' : '* Required fields'
@@ -318,6 +289,10 @@
     </footer>
   </form>
   @if (closeGuard.confirmationOpen()) {
-    <app-discard-changes [saving]="saving()" (keepEditing)="closeGuard.keepEditing()" (discard)="closeGuard.discard()" />
+    <app-discard-changes
+      [saving]="saving()"
+      (keepEditing)="closeGuard.keepEditing()"
+      (discard)="closeGuard.discard()"
+    />
   }
 </dialog>
