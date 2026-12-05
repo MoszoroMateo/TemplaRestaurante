@@ -1,0 +1,227 @@
+<dialog
+  appFormDialog
+  (dismissRequested)="close()"
+  aria-labelledby="menu-modal-title"
+  class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-none border-0 bg-surface p-0 text-deep shadow-xl backdrop:bg-dark/50 backdrop:backdrop-blur-sm"
+>
+  <header
+    class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-muted/15 bg-surface px-5 py-5 md:px-8"
+  >
+    <div>
+      <h2 id="menu-modal-title" class="font-heading text-2xl font-medium italic">
+        {{ readonly() ? 'Menu details' : menu() ? 'Edit Menu' : 'New Menu' }}
+      </h2>
+      <p class="mt-1 text-sm text-muted">A selection of dishes, drinks and sides for your table.</p>
+    </div>
+    <button
+      type="button"
+      aria-label="Close menu form"
+      (click)="close()"
+      [disabled]="saving()"
+      class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-2xl text-muted hover:bg-bg hover:text-deep focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+    >
+      ×
+    </button>
+  </header>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="font-body">
+    <fieldset [disabled]="saving() || readonly()" class="min-w-0 space-y-6 px-5 py-6 md:px-8">
+      <legend class="sr-only">Menu details and composition</legend>
+      @if (apiError()) {
+        <p role="alert" class="border-l-2 border-error bg-error/5 p-4 text-sm text-error">
+          {{ apiError() }}
+        </p>
+      }
+      <div>
+        <label for="menu-name" class="mb-2 block text-sm font-medium">Name *</label>
+        <input
+          id="menu-name"
+          formControlName="nombre"
+          maxlength="255"
+          class="h-11 w-full rounded-none border border-muted/30 bg-bg/30 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+        />
+        @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+          <p class="mt-1 text-xs text-error">Enter a name with 3–255 characters.</p>
+        }
+      </div>
+      <div>
+        <label for="menu-description" class="mb-2 block text-sm font-medium">Description</label>
+        <textarea
+          id="menu-description"
+          formControlName="descripcion"
+          rows="2"
+          maxlength="255"
+          class="w-full rounded-none border border-muted/30 bg-bg/30 p-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+        ></textarea>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="menu-price" class="mb-2 block text-sm font-medium">Price (ARS) *</label>
+          <input
+            id="menu-price"
+            type="number"
+            min="0.01"
+            step="0.01"
+            formControlName="precio"
+            class="h-11 w-full rounded-none border border-muted/30 bg-bg/30 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+          />
+          @if (form.controls.precio.touched && form.controls.precio.invalid) {
+            <p class="mt-1 text-xs text-error">Enter a price greater than zero.</p>
+          }
+        </div>
+        <div>
+          <label for="menu-from" class="mb-2 block text-sm font-medium">From *</label>
+          <input
+            id="menu-from"
+            type="date"
+            formControlName="disponibleDesde"
+            class="h-11 w-full rounded-none border border-muted/30 bg-bg/30 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+          />
+          @if (form.controls.disponibleDesde.touched && form.controls.disponibleDesde.invalid) {
+            <p class="mt-1 text-xs text-error">Choose a start date.</p>
+          }
+        </div>
+        <div>
+          <label for="menu-until" class="mb-2 block text-sm font-medium">Until (optional)</label>
+          <input
+            id="menu-until"
+            type="date"
+            formControlName="disponibleHasta"
+            [min]="form.controls.disponibleDesde.value"
+            class="h-11 w-full rounded-none border border-muted/30 bg-bg/30 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+          />
+        </div>
+      </div>
+      @if (form.hasError('dateRange')) {
+        <p role="alert" class="text-sm text-error">
+          The end date must be on or after the start date.
+        </p>
+      }
+      <section
+        aria-labelledby="menu-composition-title"
+        class="space-y-3 border-t border-muted/15 pt-5"
+      >
+        <h3
+          id="menu-composition-title"
+          class="font-nav text-xs font-semibold tracking-widest uppercase"
+        >
+          Menu composition *
+        </h3>
+        @if (itemsLoading()) {
+          <p role="status" class="text-sm text-muted">Loading dishes and products…</p>
+        }
+        @if (itemsError()) {
+          <p role="status" class="text-sm text-error">{{ itemsError() }}</p>
+        }
+        @if (!readonly()) {
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <div class="min-w-0 flex-1">
+              <label for="menu-item" class="sr-only">Dish, drink or side</label>
+              <select
+                id="menu-item"
+                [formControl]="choice"
+                [attr.disabled]="itemsLoading() || itemsError() ? '' : null"
+                class="h-11 w-full rounded-none border border-muted/30 bg-bg/30 px-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              >
+                <option value="">Choose a dish, drink or side…</option>
+                @for (type of ['PLATO', 'BEBIDA', 'ACOMPAÑANTE']; track type) {
+                  <optgroup
+                    [label]="
+                      type === 'PLATO' ? 'Dishes' : type === 'BEBIDA' ? 'Beverages' : 'Sides'
+                    "
+                  >
+                    @for (item of items(); track key(item)) {
+                      @if (item.tipo === type) {
+                        <option [value]="key(item)" [disabled]="!item.disponible">
+                          {{ item.nombre }}{{ item.disponible ? '' : ' (Unavailable)' }}
+                        </option>
+                      }
+                    }
+                  </optgroup>
+                }
+              </select>
+            </div>
+            <button
+              type="button"
+              (click)="addItem()"
+              [disabled]="!choice.value || itemsLoading() || !!itemsError()"
+              class="h-11 cursor-pointer border border-primary px-5 font-nav text-xs text-primary uppercase hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+            >
+              Add item
+            </button>
+          </div>
+          @if (itemError()) {
+            <p role="alert" class="text-xs text-error">{{ itemError() }}</p>
+          }
+        }
+        <ul class="divide-y divide-muted/10 border border-muted/15">
+          @for (key of selected(); track $index) {
+            <li class="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+              <span
+                ><span class="mr-2 font-nav text-[9px] text-muted uppercase">{{
+                  key.startsWith('dish:') ? 'Dish' : 'Product'
+                }}</span
+                >{{ name(key, items()) }}</span
+              >
+              @if (!readonly()) {
+                <button
+                  type="button"
+                  (click)="removeItem($index)"
+                  [attr.aria-label]="'Remove ' + name(key, items())"
+                  class="h-9 w-9 shrink-0 cursor-pointer text-error hover:bg-error/5 focus-visible:outline-2 focus-visible:outline-error"
+                >
+                  ×
+                </button>
+              }
+            </li>
+          } @empty {
+            <li class="p-4 text-sm text-muted">Add at least one item to this menu.</li>
+          }
+        </ul>
+        @if (form.controls.productos.touched && form.controls.productos.invalid) {
+          <p class="text-xs text-error">Include at least one item, without duplicates.</p>
+        }
+      </section>
+    </fieldset>
+    @if (itemsError()) {
+      <button
+        type="button"
+        (click)="retryItems.emit()"
+        [disabled]="saving()"
+        class="mx-5 mb-4 min-h-10 cursor-pointer text-sm text-primary underline md:mx-8"
+      >
+        Retry catalogue items
+      </button>
+    }
+    <footer
+      class="sticky bottom-0 flex flex-wrap items-center justify-end gap-3 border-t border-muted/15 bg-surface px-5 py-4 md:px-8"
+    >
+      <span role="status" class="mr-auto text-sm text-muted">{{
+        saving() ? 'Saving menu…' : readonly() ? '' : '* Required fields'
+      }}</span>
+      <button
+        type="button"
+        (click)="close()"
+        [disabled]="saving()"
+        class="min-h-11 cursor-pointer border border-muted/30 px-5 font-nav text-xs uppercase hover:bg-bg focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40"
+      >
+        {{ readonly() ? 'Close' : 'Cancel' }}
+      </button>
+      @if (!readonly()) {
+        <button
+          type="submit"
+          [disabled]="saving() || itemsLoading()"
+          class="min-h-11 cursor-pointer bg-primary px-5 font-nav text-xs text-white uppercase hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40"
+        >
+          {{ saving() ? 'Saving…' : 'Save Menu' }}
+        </button>
+      }
+    </footer>
+  </form>
+  @if (closeGuard.confirmationOpen()) {
+    <app-discard-changes
+      [saving]="saving()"
+      (keepEditing)="closeGuard.keepEditing()"
+      (discard)="closeGuard.discard()"
+    />
+  }
+</dialog>
