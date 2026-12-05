@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, input, OnInit, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  OnInit,
+  output,
+  signal,
+} from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -10,6 +18,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
 import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
+import { CatalogueSelectComponent } from '../../../../shared/components/catalogue-select/catalogue-select';
+import { AddContentButtonComponent } from '../../../../shared/components/add-content-button/add-content-button';
+import { FormSectionHeadingComponent } from '../../../../shared/components/form-section-heading/form-section-heading';
 import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
 import {
   itemKey,
@@ -29,7 +40,14 @@ function dateRange(control: AbstractControl) {
 
 @Component({
   selector: 'app-menu-modal',
-  imports: [ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
+  imports: [
+    ReactiveFormsModule,
+    FormDialogDirective,
+    DiscardChangesComponent,
+    CatalogueSelectComponent,
+    AddContentButtonComponent,
+    FormSectionHeadingComponent,
+  ],
   templateUrl: './menu-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -85,7 +103,19 @@ export class MenuModalComponent implements OnInit {
   protected readonly selected = toSignal(this.form.controls.productos.valueChanges, {
     initialValue: [] as string[],
   });
-  protected readonly key = itemKey;
+  protected readonly itemOptions = computed(() =>
+    ['PLATO', 'BEBIDA', 'ACOMPAÑANTE'].flatMap((type) =>
+      this.items()
+        .filter((item) => item.tipo === type)
+        .map((item) => ({
+          value: itemKey(item),
+          label: item.nombre,
+          disabled: !item.disponible,
+          description: item.disponible ? undefined : 'Unavailable',
+          group: type === 'PLATO' ? 'Dishes' : type === 'BEBIDA' ? 'Beverages' : 'Sides',
+        })),
+    ),
+  );
   protected readonly name = itemName;
   protected readonly closeGuard = createFormCloseGuard({
     value: () => ({ form: this.form.getRawValue(), choice: this.choice.value }),

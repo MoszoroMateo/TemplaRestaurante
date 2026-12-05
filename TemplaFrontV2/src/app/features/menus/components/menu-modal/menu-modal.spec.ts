@@ -3,6 +3,22 @@ import { MenuModalComponent } from './menu-modal';
 import { Menu } from '../../models/menu.model';
 
 describe('MenuModalComponent', () => {
+  it('adds a selected dish through the shared controls without submitting', () => {
+    const fixture = setup();
+    const component = fixture.componentInstance;
+    const save = vi.fn();
+    component.save.subscribe(save);
+    fixture.nativeElement.querySelector('#menu-item').click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('#menu-item-options-0').click();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[appAddContent]').click();
+    fixture.detectChanges();
+    expect(component.form.controls.productos.getRawValue()).toEqual(['dish:3']);
+    expect(component.choice.value).toBe('');
+    expect(save).not.toHaveBeenCalled();
+    expect(component.form.touched).toBe(false);
+  });
   const existing: Menu = {
     id: 1,
     nombre: 'Lunch',
