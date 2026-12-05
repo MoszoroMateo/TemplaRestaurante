@@ -1,15 +1,12 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
-  ElementRef,
   input,
   OnDestroy,
   OnInit,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import {
   AbstractControl,
@@ -23,6 +20,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DISH_TYPES, Dish, DishSaveEvent, DishType } from '../../models/dish.model';
 import { ProductoDTO, UnidadMedida } from '../../../productos/models/producto.model';
+import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
+import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
+import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
 
 const notBlank = (control: AbstractControl): ValidationErrors | null =>
   typeof control.value === 'string' && control.value.trim() ? null : { required: true };
@@ -46,7 +46,7 @@ function uniqueIngredients(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-dish-modal',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
   templateUrl: './dish-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -64,7 +64,6 @@ export class DishModalComponent implements OnInit, OnDestroy {
   readonly imageError = signal<string | null>(null);
   readonly preview = signal<string | null>(null);
   readonly previewFailed = signal(false);
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private objectUrl?: string;
   protected readonly types = DISH_TYPES;
   readonly form = new FormGroup({
@@ -101,27 +100,32 @@ export class DishModalComponent implements OnInit, OnDestroy {
     );
   });
 
-  constructor() {
-    afterNextRender(() => this.dialog().nativeElement.showModal());
-  }
+  protected readonly closeGuard = createFormCloseGuard({
+    value: () => this.form.getRawValue(),
+    saving: () => this.saving(),
+    hasExtraChanges: () => this.selectedImage() !== undefined,
+    dismiss: () => this.dismiss.emit(),
+  });
 
   ngOnInit(): void {
     const existing = this.dish();
-    if (!existing) return;
-    this.form.patchValue({
-      nombre: existing.nombre,
-      descripcion: existing.descripcion,
-      precio: existing.precio,
-      tipoPlato: existing.tipoPlato,
-    });
-    this.form.controls.ingredientes.clear();
-    for (const row of existing.ingredientes ?? []) {
-      this.form.controls.ingredientes.push(ingredientForm(row.idProducto, row.cantidad));
+    if (existing) {
+      this.form.patchValue({
+        nombre: existing.nombre,
+        descripcion: existing.descripcion,
+        precio: existing.precio,
+        tipoPlato: existing.tipoPlato,
+      });
+      this.form.controls.ingredientes.clear();
+      for (const row of existing.ingredientes ?? []) {
+        this.form.controls.ingredientes.push(ingredientForm(row.idProducto, row.cantidad));
+      }
+      if (this.form.controls.ingredientes.length === 0)
+        this.form.controls.ingredientes.push(ingredientForm());
+      this.rows.set(this.form.controls.ingredientes.controls.slice());
+      this.preview.set(existing.foto);
     }
-    if (this.form.controls.ingredientes.length === 0)
-      this.form.controls.ingredientes.push(ingredientForm());
-    this.rows.set(this.form.controls.ingredientes.controls.slice());
-    this.preview.set(existing.foto);
+    this.closeGuard.captureInitialValue();
   }
 
   addIngredient(): void {
@@ -210,15 +214,7 @@ export class DishModalComponent implements OnInit, OnDestroy {
   }
 
   close(): void {
-    if (!this.saving()) this.dismiss.emit();
-  }
-
-  protected onEscape(event: Event): void {
-    event.stopPropagation();
-    // A file input also emits a bubbling `cancel` event when its picker is dismissed.
-    if (event.target !== this.dialog().nativeElement) return;
-    event.preventDefault();
-    this.close();
+    this.closeGuard.requestClose();
   }
 
   ngOnDestroy(): void {

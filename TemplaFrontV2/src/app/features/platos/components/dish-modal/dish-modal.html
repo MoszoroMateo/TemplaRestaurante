@@ -1,8 +1,8 @@
 <dialog
-  #dialog
+  appFormDialog
   aria-labelledby="dish-modal-title"
   aria-describedby="dish-modal-description"
-  (cancel)="onEscape($event)"
+  (dismissRequested)="close()"
   class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-none border-0 bg-surface p-0 text-deep shadow-xl backdrop:bg-dark/50 backdrop:backdrop-blur-sm"
 >
   <header
@@ -317,4 +317,7 @@
       </button>
     </footer>
   </form>
+  @if (closeGuard.confirmationOpen()) {
+    <app-discard-changes [saving]="saving()" (keepEditing)="closeGuard.keepEditing()" (discard)="closeGuard.discard()" />
+  }
 </dialog>

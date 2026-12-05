@@ -182,18 +182,21 @@ Radio-button group styled as a segmented control:
 
 For native dialogs containing a file input, use `dismiss` for the component's close output. The file input's native `cancel` event must stop propagation; it must never trigger the parent editor's close binding. The dialog's own Escape cancellation is handled separately.
 
-Overlay + centered panel pattern:
+Catalogue forms (Dishes, Products, Users and Staff) use a native dialog with the shared `appFormDialog` directive:
 
 ```
-.fixed.inset-0.z-50.flex.items-center.justify-center.bg-deep/50.backdrop-blur-sm
-  └── .relative.w-full.max-w-xl.bg-surface.mx-4
-        ├── Header (border-b)
-        ├── Body (space-y-8, sections with divider)
-        └── Footer (border-t, Cancel + Submit buttons)
+dialog[appFormDialog] (centered, scrollable, native backdrop and focus trap)
+  ├── Header (border-b)
+  ├── Form body
+  ├── Footer (Cancel + Submit buttons)
+  └── app-discard-changes (second native dialog, only while confirming discard)
 ```
 
-- Overlay click closes the modal (stopPropagation on the panel)
-- Escape-key handling is **not yet implemented** — this is a gap
+- Backdrop clicks, Escape, the close button and Cancel use the same `createFormCloseGuard` policy.
+- Unchanged forms close immediately. Compare current raw values against the snapshot taken after edit data is loaded; undoing an edit must not prompt unnecessarily.
+- Unsaved changes require explicit confirmation. “Keep editing” and Escape from the confirmation preserve all values; only “Discard changes” dismisses the form. Dishes includes recipe rows and a newly selected photo in this check.
+- All dismissal paths are blocked while saving. Starting a drag inside the form and releasing it outside must not close it.
+- Native dialogs trap focus. The confirmation initially focuses “Keep editing”; closing it restores focus to the form.
 - Footer actions: secondary/outline + primary button pairing
 
 ### Sidebar
@@ -338,8 +341,8 @@ These are identified in the current codebase and should be avoided going forward
 
 1. **No `prefers-reduced-motion`** media queries anywhere. The bubble drift animations (infinite, 16–25s) and the sidebar transition should respect reduced motion.
 2. **No `:focus-visible` overrides** — `outline-none` is used without providing an alternative focus indicator.
-3. **No keyboard trap handling** for modals — focus is not trapped inside the modal panel; pressing Tab past the last button reaches the background.
-4. **No ESC key** handler for modals or notification dropdown.
+3. Catalogue form modals use native focus trapping; audit remaining overlays separately.
+4. Catalogue form modals handle Escape through the shared dismissal policy; notification dropdown handling remains to be audited.
 5. **No `aria-expanded`** on the sidebar toggle or notification button.
 
 ### Reduced motion policy (recommended)
@@ -412,7 +415,7 @@ src/
 
 1. **Color token modernization**: Consider converting hex values to OKLCH with Tailwind v4's `@theme` to get hue, chroma, and lightness manipulation for free.
 2. **Reduced motion**: Add the global media query in `styles.css` as a project-wide guard.
-3. **Focus management**: Implement focus trapping in modals and dropdowns. Add `:focus-visible` ring styles.
+3. **Focus management**: Extend the catalogue forms' native dialog pattern to any remaining form overlays. Audit dropdown focus handling and `:focus-visible` ring styles.
 4. **Tablet layout**: The jump from mobile (<768px) to desktop (>=768px) lacks a tablet-optimized intermediate state. Consider `lg` (1024px) for desktop if tablet usage is significant.
 5. **Shared color system**: Badge maps in each feature duplicate color assignments. Consider a global badge preset registry.
 6. **Typography scale tokens**: Font sizes and tracking values are hardcoded as arbitrary values (`text-[11px]`, `tracking-[0.15em]`). Consider elevating these to `@theme` tokens once the scale stabilizes.

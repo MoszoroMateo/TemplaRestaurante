@@ -97,6 +97,33 @@ describe('DishModalComponent', () => {
     expect(component.form.valid).toBe(true);
   });
 
+  it('confirms recipe and photo changes, but closes an untouched edit without prompting', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:draft');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const fixture = await setup(dish);
+    const component = fixture.componentInstance;
+    const dismissed = vi.fn();
+    component.dismiss.subscribe(dismissed);
+    component.form.controls.ingredientes.at(0).controls.cantidad.setValue(0.5);
+    component.close();
+    fixture.detectChanges();
+    expect(dismissed).not.toHaveBeenCalled();
+    fixture.nativeElement.querySelector('app-discard-changes button').click();
+    fixture.detectChanges();
+    component.form.controls.ingredientes.at(0).controls.cantidad.setValue(0.2);
+    component.selectImage(new File(['photo'], 'photo.jpg', { type: 'image/jpeg' }));
+    component.close();
+    fixture.detectChanges();
+    expect(dismissed).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('app-discard-changes')).not.toBeNull();
+    fixture.nativeElement.querySelector('app-discard-changes button').click();
+    fixture.detectChanges();
+    component.resetImage();
+    component.close();
+    expect(dismissed).toHaveBeenCalledOnce();
+    vi.restoreAllMocks();
+  });
+
   it('keeps the last recipe row and blocks submit and cancel while saving', async () => {
     const fixture = await setup(dish);
     const component = fixture.componentInstance;

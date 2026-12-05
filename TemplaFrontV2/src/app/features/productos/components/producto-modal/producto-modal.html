@@ -1,13 +1,14 @@
 <!-- Overlay -->
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-dark/50 backdrop-blur-sm" (click)="onCancel()">
+<dialog appFormDialog (dismissRequested)="onCancel()" aria-labelledby="producto-modal-title"
+  class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-none border-0 bg-surface p-0 text-deep shadow-xl backdrop:bg-dark/50 backdrop:backdrop-blur-sm">
 
   <!-- Panel -->
-  <div class="relative w-full max-w-xl bg-surface mx-4" (click)="$event.stopPropagation()">
+  <div class="relative w-full bg-surface">
 
     <!-- Header -->
     <div class="flex items-center justify-between px-10 pt-10 pb-4 border-b border-muted/10">
       <div>
-        <h2 class="font-heading text-2xl font-medium text-deep italic tracking-tight">
+        <h2 id="producto-modal-title" class="font-heading text-2xl font-medium text-deep italic tracking-tight">
           {{ isEditMode() ? 'Edit Product' : 'New Product' }}
         </h2>
         <p class="font-body text-sm text-muted mt-1">
@@ -216,4 +217,7 @@
     </form>
 
   </div>
-</div>
+  @if (closeGuard.confirmationOpen()) {
+    <app-discard-changes [saving]="saving()" (keepEditing)="closeGuard.keepEditing()" (discard)="closeGuard.discard()" />
+  }
+</dialog>

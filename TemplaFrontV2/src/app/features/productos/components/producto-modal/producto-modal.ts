@@ -1,3 +1,6 @@
+import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
+import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
+import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
 import { Component, input, output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,7 +9,7 @@ import { ProductoDTO, PostProductoDTO, TipoProducto, UnidadMedida } from '../../
 @Component({
   selector: 'app-producto-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
   templateUrl: './producto-modal.html',
 })
 export class ProductoModalComponent implements OnInit {
@@ -36,6 +39,12 @@ export class ProductoModalComponent implements OnInit {
   protected readonly tipos = Object.values(TipoProducto);
   protected readonly unidades = Object.values(UnidadMedida);
 
+  protected readonly closeGuard = createFormCloseGuard({
+    value: () => this.form.getRawValue(),
+    saving: () => this.saving(),
+    dismiss: () => this.cancel.emit(),
+  });
+
   ngOnInit(): void {
     const data = this.productoData();
     if (data && this.isEditMode()) {
@@ -49,6 +58,7 @@ export class ProductoModalComponent implements OnInit {
         unidadMedida: data.unidadMedida,
       });
     }
+    this.closeGuard.captureInitialValue();
   }
 
   /** Get validation error message for a field */
@@ -82,7 +92,6 @@ export class ProductoModalComponent implements OnInit {
   }
 
   protected onCancel(): void {
-    if (this.saving()) return;
-    this.cancel.emit();
+    this.closeGuard.requestClose();
   }
 }

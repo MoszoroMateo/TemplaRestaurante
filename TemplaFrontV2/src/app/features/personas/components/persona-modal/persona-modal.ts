@@ -1,3 +1,6 @@
+import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
+import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
+import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
 import { Component, input, output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,7 +9,7 @@ import { Persona, TipoPersona } from '../../models/persona.model';
 @Component({
   selector: 'app-persona-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
   templateUrl: './persona-modal.html',
 })
 export class PersonaModalComponent implements OnInit {
@@ -38,6 +41,12 @@ export class PersonaModalComponent implements OnInit {
   protected readonly TipoPersona = TipoPersona;
   protected readonly tipoPersonaOptions = Object.values(TipoPersona);
 
+  protected readonly closeGuard = createFormCloseGuard({
+    value: () => this.form.getRawValue(),
+    saving: () => this.saving(),
+    dismiss: () => this.cancel.emit(),
+  });
+
   ngOnInit(): void {
     const data = this.personaData();
     if (data && this.isEditMode()) {
@@ -50,6 +59,7 @@ export class PersonaModalComponent implements OnInit {
         tipoPersona: data.tipoPersona,
       });
     }
+    this.closeGuard.captureInitialValue();
   }
 
   /** Get validation error message for a field */
@@ -85,7 +95,6 @@ export class PersonaModalComponent implements OnInit {
   }
 
   protected onCancel(): void {
-    if (this.saving()) return;
-    this.cancel.emit();
+    this.closeGuard.requestClose();
   }
 }

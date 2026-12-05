@@ -96,6 +96,9 @@ describe('DishListComponent', () => {
     expect(fixture.nativeElement.querySelector('#dish-name').value).toBe('Unsaved dish name');
     fixture.nativeElement.querySelector('button[aria-label="Close dish form"]').click();
     fixture.detectChanges();
+      expect(fixture.componentInstance.modalOpen()).toBe(true);
+      fixture.nativeElement.querySelectorAll('app-discard-changes button')[1].click();
+      fixture.detectChanges();
     expect(fixture.componentInstance.modalOpen()).toBe(false);
   });
 

@@ -1,3 +1,6 @@
+import { createFormCloseGuard } from '../../../../shared/forms/form-close-guard';
+import { FormDialogDirective } from '../../../../shared/forms/form-dialog';
+import { DiscardChangesComponent } from '../../../../shared/components/discard-changes/discard-changes';
 import { Component, input, output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -6,7 +9,7 @@ import { UsuarioDTO, UsuarioCreateDTO, UsuarioUpdateDTO, RolUsuario } from '../.
 @Component({
   selector: 'app-usuario-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormDialogDirective, DiscardChangesComponent],
   templateUrl: './usuario-modal.html',
 })
 export class UsuarioModalComponent implements OnInit {
@@ -32,6 +35,12 @@ export class UsuarioModalComponent implements OnInit {
   protected readonly RolUsuario = RolUsuario;
   protected readonly roles = Object.values(RolUsuario);
 
+  protected readonly closeGuard = createFormCloseGuard({
+    value: () => this.form.getRawValue(),
+    saving: () => this.saving(),
+    dismiss: () => this.cancel.emit(),
+  });
+
   ngOnInit(): void {
     const data = this.usuarioData();
     if (data && this.isEditMode()) {
@@ -51,6 +60,7 @@ export class UsuarioModalComponent implements OnInit {
       this.form.get('personaDni')?.setValidators([Validators.required]);
       this.form.get('personaDni')?.updateValueAndValidity();
     }
+    this.closeGuard.captureInitialValue();
   }
 
   /** Get validation error message for a field */
@@ -94,7 +104,6 @@ export class UsuarioModalComponent implements OnInit {
   }
 
   protected onCancel(): void {
-    if (this.saving()) return;
-    this.cancel.emit();
+    this.closeGuard.requestClose();
   }
 }
