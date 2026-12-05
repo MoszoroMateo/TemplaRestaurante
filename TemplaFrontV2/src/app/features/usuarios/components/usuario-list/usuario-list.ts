@@ -1,3 +1,4 @@
+import { FilterFieldComponent } from '../../../../shared/components/filter-field/filter-field';
 import { Component, computed, inject, model, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -33,6 +34,7 @@ import { KpiCardComponent } from '../../../../shared/components/kpi-card/kpi-car
     DataTableComponent,
     FilterGroupComponent,
     KpiCardComponent,
+    FilterFieldComponent,
   ],
   templateUrl: './usuario-list.html',
 })

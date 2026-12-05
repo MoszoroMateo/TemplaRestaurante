@@ -1,3 +1,4 @@
+import { FilterFieldComponent } from '../../../../shared/components/filter-field/filter-field';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, finalize, Subscription } from 'rxjs';
 import {
@@ -18,6 +20,8 @@ import {
   LucideTrash2,
   LucideCheck,
   LucideBan,
+  LucideLayoutGrid,
+  LucideList,
 } from '@lucide/angular';
 import Swal from 'sweetalert2';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination';
@@ -31,12 +35,16 @@ import {
   FilterOption,
 } from '../../../../shared/components/filter-group/filter-group';
 import { ProductoDTO, UnidadMedida } from '../../../productos/models/producto.model';
+import { DishTemplateDirective } from './dish-template';
 
 @Component({
   selector: 'app-dish-list',
   imports: [
     ReactiveFormsModule,
+    NgTemplateOutlet,
+    DishTemplateDirective,
     KpiCardComponent,
+    FilterFieldComponent,
     PaginationComponent,
     DishModalComponent,
     FilterGroupComponent,
@@ -47,12 +55,15 @@ import { ProductoDTO, UnidadMedida } from '../../../productos/models/producto.mo
     LucideTrash2,
     LucideCheck,
     LucideBan,
+    LucideLayoutGrid,
+    LucideList,
   ],
   providers: [DishService],
   templateUrl: './dish-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DishListComponent implements OnInit {
+  protected readonly viewMode = signal<'cards' | 'list'>(this.readViewPreference());
   readonly catalogue = inject(DishService);
   readonly displayLoading = minimumLoading(
     computed(() => this.catalogue.loading() || this.catalogue.statsLoading()),
@@ -108,6 +119,23 @@ export class DishListComponent implements OnInit {
     this.catalogue.load();
     this.catalogue.loadStats();
     this.loadIngredients();
+  }
+
+  protected setViewMode(view: 'cards' | 'list'): void {
+    this.viewMode.set(view);
+    try {
+      localStorage.setItem('templa:dishes:view', view);
+    } catch {
+      // Storage can be unavailable in private or restricted browser sessions.
+    }
+  }
+
+  private readViewPreference(): 'cards' | 'list' {
+    try {
+      return localStorage.getItem('templa:dishes:view') === 'list' ? 'list' : 'cards';
+    } catch {
+      return 'cards';
+    }
   }
 
   loadIngredients(): void {

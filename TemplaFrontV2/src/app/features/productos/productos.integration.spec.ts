@@ -71,6 +71,12 @@ describe('Productos Integration — list + modal + service flow', () => {
   it('should load products and open modal, then save a new product via HTTP', () => {
     initComponent();
 
+    const filters = fixture.nativeElement.querySelector('[aria-label="Filter products"]');
+    expect(filters.querySelector('label[for="producto-search"]').textContent).toContain('Search');
+    expect(filters.querySelector('[role="group"][aria-label="Type"]')).not.toBeNull();
+    expect(filters.querySelector('[role="group"][aria-label="Status"]')).not.toBeNull();
+    expect(filters.querySelector('button[aria-controls="dish-catalogue"]')).toBeNull();
+
     // Initially the modal is hidden and products are loaded
     expect((component as any).modalOpen()).toBe(false);
     expect(service.productos().length).toBe(1);

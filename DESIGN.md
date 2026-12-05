@@ -169,7 +169,23 @@ Generic, typed table component accepting `ColumnDef[]` and `T[]`. Supports:
 
 Styling: header row uses `bg-deep text-white`, body rows use `divide-y divide-muted/10` with `hover:bg-bg/40 transition-colors duration-150`.
 
+### Dish catalogue views
+
+- A single terracotta action button switches presentation immediately. Its icon and label describe the destination: “List” while viewing cards, “Cards” while viewing the list. Match the availability filters' padding and typography; reserve a stable width so the toolbar does not shift. Use a dynamic accessible name and `aria-controls` for the catalogue.
+- Cards are the default. Persist the preference in `localStorage` under `templa:dishes:view`; invalid or unavailable storage falls back to cards without blocking the catalogue.
+- Both views share typed templates for the photo, category, availability, recipe and actions. Keep the existing category palette and green/red availability badges identical in both views.
+- Switching views preserves filters, the current page, loaded data and photo fallbacks; it does not fetch again. Both views use the same page size (12), KPI totals, empty/error states and pager.
+- Skeletons match the selected layout and retain the shared loading delay. The list uses a semantic table with a dark green header; on narrow screens, its labelled, keyboard-focusable container scrolls horizontally without widening the page.
+
 ### FilterGroup (`app-filter-group`)
+
+Catalogue filter bars (Dishes, Products, Users and Staff) share these rules:
+
+- Use `app-filter-field` for the visible label above every search input, select or segmented group. Supply `controlId` for individual controls; segmented groups receive an accessible group name from the label.
+- Inputs, selects, segmented groups and the Dishes view button are all 44px high. Segmented options use a 42px interior plus the group's border. Widths follow the content: search is 256px and the Dishes category select is 176px at larger widths, both fill the available width on small screens.
+- All four bars use the same panel border, terracotta top border, surface background, 20px padding and wrapping layout. Align labels at the top, use 16px between major groups and 12px between adjacent segmented filters, and keep native keyboard focus indicators visible.
+- Keep each catalogue's existing filters: Category and Availability for Dishes, Type and Status for Products/Staff, Role and Status for Users. The View field and cards/list action belong to Dishes only.
+- Wrap groups and segmented options on narrow screens instead of widening the page. Each option keeps its standard height when it wraps.
 
 Radio-button group styled as a segmented control:
 

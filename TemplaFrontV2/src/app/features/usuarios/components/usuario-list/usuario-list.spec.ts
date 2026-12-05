@@ -79,6 +79,11 @@ describe('UsuarioListComponent', () => {
 
   it('should load usuarios on init and expose service signals', () => {
     createComponent();
+    const filters = fixture.nativeElement.querySelector('[aria-label="Filter users"]');
+    expect(filters.querySelector('label[for="usuario-search"]').textContent).toContain('Search');
+    expect(filters.querySelector('[role="group"][aria-label="Role"]')).not.toBeNull();
+    expect(filters.querySelector('[role="group"][aria-label="Status"]')).not.toBeNull();
+    expect(filters.querySelector('button[aria-controls="dish-catalogue"]')).toBeNull();
     expect(component).toBeTruthy();
     expect(service.usuarios().length).toBe(5);
   });
