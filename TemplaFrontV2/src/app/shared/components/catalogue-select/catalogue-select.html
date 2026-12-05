@@ -1,0 +1,89 @@
+<div class="group relative">
+  <input
+    #trigger
+    [id]="inputId()"
+    role="combobox"
+    type="text"
+    autocomplete="off"
+    [value]="text()"
+    [placeholder]="open() ? 'Type to search…' : placeholder()"
+    [disabled]="disabled() || unavailable()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="listId()"
+    [attr.aria-activedescendant]="open() && active() >= 0 ? listId() + '-' + active() : null"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [attr.aria-invalid]="invalid()"
+    [attr.aria-required]="required()"
+    [attr.aria-describedby]="describedBy()"
+    (click)="show()"
+    (input)="search($event)"
+    (keydown)="keydown($event)"
+    class="h-11 w-full min-w-0 cursor-pointer rounded-none border border-muted/25 bg-bg/40 pr-10 pl-3 text-sm text-deep outline-none transition-colors duration-150 placeholder:text-muted hover:border-primary/60 focus:border-primary focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+    [class.border-error]="invalid()"
+  />
+  @if (open()) {
+    <svg
+      lucideSearch
+      aria-hidden="true"
+      class="pointer-events-none absolute top-3.5 right-3 h-4 w-4 text-primary"
+    ></svg>
+  } @else {
+    <svg
+      lucideChevronDown
+      aria-hidden="true"
+      class="pointer-events-none absolute top-3.5 right-3 h-4 w-4 text-muted group-focus-within:text-primary"
+    ></svg>
+  }
+</div>
+<div
+  #panel
+  popover="manual"
+  [id]="listId()"
+  role="listbox"
+  [attr.aria-label]="placeholder()"
+  [style.top.px]="position().top"
+  [style.bottom.px]="position().bottom"
+  [style.left.px]="position().left"
+  [style.width.px]="position().width"
+  [style.max-height.px]="position().height"
+  (pointerdown)="$event.preventDefault(); $event.stopPropagation()"
+  (click)="$event.stopPropagation()"
+  class="fixed inset-auto m-0 overflow-y-auto overscroll-contain rounded-none border border-muted/20 border-t-2 border-t-primary bg-surface p-1.5 font-body text-deep shadow-xl"
+>
+  @for (option of filtered(); track option.value; let i = $index) {
+    @if (option.group && (i === 0 || filtered()[i - 1].group !== option.group)) {
+      <p
+        role="presentation"
+        class="px-3 pt-3 pb-1.5 font-nav text-[10px] font-semibold tracking-widest text-muted uppercase"
+      >
+        {{ option.group }}
+      </p>
+    }
+    <div
+      role="option"
+      [id]="listId() + '-' + i"
+      [attr.aria-selected]="option.value === value()"
+      [attr.aria-disabled]="!!option.disabled"
+      (click)="choose(option)"
+      class="flex min-h-11 cursor-pointer items-center justify-between gap-3 border-l-2 border-transparent px-3 py-2 text-sm hover:bg-primary/10"
+      [class.bg-primary/10]="i === active()"
+      [class.border-l-primary]="i === active()"
+      [class.text-primary]="option.value === value()"
+      [class.opacity-40]="option.disabled"
+      [class.cursor-not-allowed]="option.disabled"
+    >
+      <span class="min-w-0 break-words"
+        >{{ option.label }}
+        @if (option.description) {
+          <span class="mt-0.5 block text-xs text-muted">{{ option.description }}</span>
+        }
+      </span>
+      @if (option.value === value()) {
+        <svg lucideCheck aria-hidden="true" class="h-4 w-4 shrink-0"></svg>
+      }
+    </div>
+  } @empty {
+    <p role="status" class="px-3 py-5 text-sm text-muted">No matching options.</p>
+  }
+</div>

@@ -8,3 +8,11 @@ HTMLDialogElement.prototype.close ??= function () {
   this.removeAttribute('open');
   this.dispatchEvent(new Event('close'));
 };
+
+// Popovers use the browser top layer in production; jsdom only needs visibility.
+HTMLElement.prototype.showPopover ??= function () {
+  this.hidden = false;
+};
+HTMLElement.prototype.hidePopover ??= function () {
+  this.hidden = true;
+};
