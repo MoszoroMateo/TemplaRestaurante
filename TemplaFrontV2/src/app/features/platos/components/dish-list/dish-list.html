@@ -207,7 +207,8 @@
                 </div>
               }
               <span
-                class="absolute top-3 left-3 border border-white/30 bg-surface/95 px-2.5 py-1.5 font-nav text-[9px] font-semibold tracking-widest text-deep uppercase"
+                class="absolute top-3 left-3 border px-2.5 py-1.5 font-nav text-[9px] font-semibold tracking-widest uppercase"
+                [class]="typeBadgeClasses[dish.tipoPlato]"
                 >{{ typeLabel(dish.tipoPlato) }}</span
               >
             </div>

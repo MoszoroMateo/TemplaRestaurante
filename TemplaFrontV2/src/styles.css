@@ -16,6 +16,14 @@
   --color-signal:        #ed6c21;
   --color-warning:       #D4A84B;
   --color-info:          #4A7F8E;
+  --color-dish-starter:      #E1E8E8;
+  --color-dish-starter-ink:  #405F65;
+  --color-dish-main:         #EEDFD4;
+  --color-dish-main-ink:     #805137;
+  --color-dish-dessert:      #E9DFE8;
+  --color-dish-dessert-ink:  #70546C;
+  --color-dish-beverage:     #EEE7D4;
+  --color-dish-beverage-ink: #746030;
   
   --font-heading: 'Lora', serif;
   --font-body:    'DM Sans', sans-serif;

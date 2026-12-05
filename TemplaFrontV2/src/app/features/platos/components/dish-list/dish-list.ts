@@ -76,6 +76,12 @@ export class DishListComponent implements OnInit {
   readonly ingredientsError = signal<string | null>(null);
   readonly failedPhotos = signal<Set<number>>(new Set());
   protected readonly types = DISH_TYPES;
+  protected readonly typeBadgeClasses: Record<DishType, string> = {
+    [DishType.Starter]: 'border-dish-starter-ink/15 bg-dish-starter text-dish-starter-ink',
+    [DishType.Main]: 'border-dish-main-ink/15 bg-dish-main text-dish-main-ink',
+    [DishType.Dessert]: 'border-dish-dessert-ink/15 bg-dish-dessert text-dish-dessert-ink',
+    [DishType.Beverage]: 'border-dish-beverage-ink/15 bg-dish-beverage text-dish-beverage-ink',
+  };
   protected readonly statuses: FilterOption[] = [
     { value: '', label: 'All' },
     { value: 'DISPONIBLES', label: 'Available' },

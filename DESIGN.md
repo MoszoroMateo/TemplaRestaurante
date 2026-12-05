@@ -239,6 +239,17 @@ Use `app-kpi-card` across Staff, Users, Products and Dishes:
 
 Dish availability badges use the KPI palette: `bg-accent/20 text-accent` for available and `bg-error/20 text-error-strong` for unavailable, with a subtle border and a current-color indicator. Keep a solid `bg-surface` underlay so photographs cannot reduce text contrast. `--color-error-strong: #982828` provides a darker red for small status text.
 
+### Dish category badges
+
+Keep category color confined to the small label above the photograph; card surfaces stay warm ivory. Reserve green and red for availability. Opaque, muted fills maintain legibility over photographs.
+
+| Category | Background token / color | Text token / color |
+|---|---|---|
+| Starter | `dish-starter` / `#E1E8E8` | `dish-starter-ink` / `#405F65` |
+| Main course | `dish-main` / `#EEDFD4` | `dish-main-ink` / `#805137` |
+| Dessert | `dish-dessert` / `#E9DFE8` | `dish-dessert-ink` / `#70546C` |
+| Beverage | `dish-beverage` / `#EEE7D4` | `dish-beverage-ink` / `#746030` |
+
 ### Buttons
 
 | Type | Styles |
