@@ -20,8 +20,6 @@ import {
   LucideTrash2,
   LucideCheck,
   LucideBan,
-  LucideLayoutGrid,
-  LucideList,
 } from '@lucide/angular';
 import Swal from 'sweetalert2';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination';
@@ -36,6 +34,8 @@ import {
 } from '../../../../shared/components/filter-group/filter-group';
 import { ProductoDTO, UnidadMedida } from '../../../productos/models/producto.model';
 import { DishTemplateDirective } from './dish-template';
+import { ViewToggleComponent } from '../../../../shared/components/view-toggle/view-toggle';
+import { createViewPreference } from '../../../../shared/view/view-preference';
 
 @Component({
   selector: 'app-dish-list',
@@ -55,15 +55,15 @@ import { DishTemplateDirective } from './dish-template';
     LucideTrash2,
     LucideCheck,
     LucideBan,
-    LucideLayoutGrid,
-    LucideList,
+    ViewToggleComponent,
   ],
   providers: [DishService],
   templateUrl: './dish-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DishListComponent implements OnInit {
-  protected readonly viewMode = signal<'cards' | 'list'>(this.readViewPreference());
+  protected readonly viewPreference = createViewPreference('templa:dishes:view');
+  protected readonly viewMode = this.viewPreference.view;
   readonly catalogue = inject(DishService);
   readonly displayLoading = minimumLoading(
     computed(() => this.catalogue.loading() || this.catalogue.statsLoading()),
@@ -119,23 +119,6 @@ export class DishListComponent implements OnInit {
     this.catalogue.load();
     this.catalogue.loadStats();
     this.loadIngredients();
-  }
-
-  protected setViewMode(view: 'cards' | 'list'): void {
-    this.viewMode.set(view);
-    try {
-      localStorage.setItem('templa:dishes:view', view);
-    } catch {
-      // Storage can be unavailable in private or restricted browser sessions.
-    }
-  }
-
-  private readViewPreference(): 'cards' | 'list' {
-    try {
-      return localStorage.getItem('templa:dishes:view') === 'list' ? 'list' : 'cards';
-    } catch {
-      return 'cards';
-    }
   }
 
   loadIngredients(): void {

@@ -30,3 +30,4 @@ The skill references supporting guides in this directory:
 3. **No custom border-radius**. Use `rounded-none` everywhere to respect the editorial Zen craft identity.
 4. **Always declare variables with Signals**. Use `input()`, `output()`, `signal()`, and `computed()`. Do not use normal class fields for reactive state.
 5. **Write tests first** for every service method before writing the implementation.
+6. **Assess reuse before adding UI or behaviour**. Follow `TemplaFrontV2/AGENTS.md`: check existing shared components, place generic controls and behaviour in `shared`, and keep domain content in `features`. Reuse does not authorize enabling new functionality on other screens.

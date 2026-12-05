@@ -91,22 +91,13 @@
             (selectionChange)="changeStatus($event)"
             class="bg-white/50"
         /></app-filter-field>
-        <app-filter-field label="View"
-          ><button
-            type="button"
-            [attr.aria-label]="viewMode() === 'cards' ? 'List view' : 'Card view'"
-            [title]="viewMode() === 'cards' ? 'Switch to list view' : 'Switch to card view'"
-            aria-controls="dish-catalogue"
-            (click)="setViewMode(viewMode() === 'cards' ? 'list' : 'cards')"
-            class="inline-flex h-11 min-w-28 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-none border border-primary bg-primary px-4 font-nav text-[11px] font-semibold tracking-[0.1em] text-white uppercase transition-colors duration-150 hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            @if (viewMode() === 'cards') {
-              <svg lucideList class="h-4 w-4" aria-hidden="true"></svg> List
-            } @else {
-              <svg lucideLayoutGrid class="h-4 w-4" aria-hidden="true"></svg> Cards
-            }
-          </button></app-filter-field
-        >
+        <app-filter-field label="View">
+          <app-view-toggle
+            [view]="viewMode()"
+            controls="dish-catalogue"
+            (viewChange)="viewPreference.setView($event)"
+          />
+        </app-filter-field>
       </div>
     </div>
   </section>

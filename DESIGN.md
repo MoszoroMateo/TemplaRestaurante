@@ -171,6 +171,23 @@ Styling: header row uses `bg-deep text-white`, body rows use `divide-y divide-mu
 
 ### Dish catalogue views
 
+The generic control is `app-view-toggle`; its inputs are `view` (`cards` or `list`) and `controls` (the catalogue element ID), and it emits `viewChange`. Keep its surrounding label in `app-filter-field`, as with other filters.
+
+Create screen-local state with `createViewPreference(storageKey, defaultView?)` from `shared/view/view-preference`. It exposes the readonly `view` signal and `setView`, restores storage synchronously and keeps working in memory if storage is blocked. Use a distinct key per screen: Dishes retains `templa:dishes:view`; Menus can use `templa:menus:view` when implemented. Card/row content and loading templates remain feature-specific.
+
+Example for a future catalogue:
+
+```typescript
+readonly presentation = createViewPreference('templa:menus:view');
+```
+
+```html
+<app-filter-field label="View">
+  <app-view-toggle [view]="presentation.view()" controls="menu-catalogue"
+    (viewChange)="presentation.setView($event)" />
+</app-filter-field>
+```
+
 - A single terracotta action button switches presentation immediately. Its icon and label describe the destination: “List” while viewing cards, “Cards” while viewing the list. Match the availability filters' padding and typography; reserve a stable width so the toolbar does not shift. Use a dynamic accessible name and `aria-controls` for the catalogue.
 - Cards are the default. Persist the preference in `localStorage` under `templa:dishes:view`; invalid or unavailable storage falls back to cards without blocking the catalogue.
 - Both views share typed templates for the photo, category, availability, recipe and actions. Keep the existing category palette and green/red availability badges identical in both views.
