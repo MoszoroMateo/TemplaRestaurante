@@ -36,7 +36,15 @@ describe('DishListComponent', () => {
       .flush({ content: [], number: 0, totalPages: 0 });
     http
       .expectOne((r) => r.url.endsWith('/platos/stats'))
-      .flush({ total: 30, available: 22, unavailable: 8 });
+      .flush({
+        total: 30,
+        available: 22,
+        unavailable: 8,
+        starters: 5,
+        mains: 15,
+        desserts: 6,
+        beverages: 4,
+      });
     fixture.detectChanges();
     if (waitForLoading) {
       await new Promise((resolve) => setTimeout(resolve, 860));
@@ -56,8 +64,13 @@ describe('DishListComponent', () => {
     const fixture = await setup();
     expect(fixture.nativeElement.textContent).toContain('Dishes');
     const cards = fixture.nativeElement.querySelectorAll('app-kpi-card');
-    expect(cards[0].textContent).toContain('30');
-    expect(cards[0].textContent).toContain('This page');
+    expect(cards).toHaveLength(7);
+    expect(cards[4].textContent).toContain('30');
+    expect(cards[4].textContent).toContain('This page');
+    expect(cards[0].textContent).toContain('Starters');
+    expect(cards[0].textContent).toContain('5');
+    expect(cards[1].textContent).toContain('15');
+    expect(cards[1].textContent).toContain('1');
     expect(fixture.nativeElement.textContent).not.toContain('Clear filters');
     const badge = fixture.nativeElement.querySelector('article .absolute.top-3.right-3');
     expect(badge.textContent).toContain('Available');

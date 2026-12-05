@@ -23,6 +23,21 @@
     </button>
   </header>
 
+  <div
+    class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 md:gap-4"
+    aria-label="Dish categories"
+  >
+    @for (kpi of typeKpis(); track kpi.type) {
+      <app-kpi-card
+        [label]="kpi.label"
+        [total]="kpi.total ?? null"
+        [page]="kpi.page"
+        [tone]="kpi.tone"
+        [loading]="displayLoading()"
+      />
+    }
+  </div>
+
   <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4" aria-label="Dish overview">
     <app-kpi-card
       label="Total dishes"

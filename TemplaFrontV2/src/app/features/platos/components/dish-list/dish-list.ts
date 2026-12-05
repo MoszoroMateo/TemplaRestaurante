@@ -87,6 +87,38 @@ export class DishListComponent implements OnInit {
   readonly ingredientsError = signal<string | null>(null);
   readonly failedPhotos = signal<Set<number>>(new Set());
   protected readonly types = DISH_TYPES;
+  protected readonly typeKpis = computed(() => {
+    const stats = this.catalogue.stats();
+    return [
+      {
+        type: DishType.Starter,
+        label: 'Starters',
+        total: stats?.starters,
+        tone: 'dish-starter' as const,
+      },
+      {
+        type: DishType.Main,
+        label: 'Main courses',
+        total: stats?.mains,
+        tone: 'dish-main' as const,
+      },
+      {
+        type: DishType.Dessert,
+        label: 'Desserts',
+        total: stats?.desserts,
+        tone: 'dish-dessert' as const,
+      },
+      {
+        type: DishType.Beverage,
+        label: 'Beverages',
+        total: stats?.beverages,
+        tone: 'dish-beverage' as const,
+      },
+    ].map((kpi) => ({
+      ...kpi,
+      page: this.catalogue.dishes().filter((dish) => dish.tipoPlato === kpi.type).length,
+    }));
+  });
   protected readonly typeBadgeClasses: Record<DishType, string> = {
     [DishType.Starter]: 'border-dish-starter-ink/15 bg-dish-starter text-dish-starter-ink',
     [DishType.Main]: 'border-dish-main-ink/15 bg-dish-main text-dish-main-ink',

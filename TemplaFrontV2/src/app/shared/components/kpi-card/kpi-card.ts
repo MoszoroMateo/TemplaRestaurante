@@ -1,6 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type KpiTone = 'neutral' | 'primary' | 'accent' | 'error' | 'info' | 'warning' | 'signal';
+export type KpiTone =
+  | 'neutral'
+  | 'primary'
+  | 'accent'
+  | 'error'
+  | 'info'
+  | 'warning'
+  | 'signal'
+  | 'dish-starter'
+  | 'dish-main'
+  | 'dish-dessert'
+  | 'dish-beverage';
 
 @Component({
   selector: 'app-kpi-card',
@@ -53,6 +64,14 @@ export class KpiCardComponent {
   protected readonly toneClasses = computed(
     () =>
       ({
+        'dish-starter':
+          'border-dish-starter-ink/15 border-l-dish-starter-ink bg-dish-starter text-dish-starter-ink',
+        'dish-main':
+          'border-dish-main-ink/15 border-l-dish-main-ink bg-dish-main text-dish-main-ink',
+        'dish-dessert':
+          'border-dish-dessert-ink/15 border-l-dish-dessert-ink bg-dish-dessert text-dish-dessert-ink',
+        'dish-beverage':
+          'border-dish-beverage-ink/15 border-l-dish-beverage-ink bg-dish-beverage text-dish-beverage-ink',
         neutral: 'border-muted/15 border-l-deep/25 bg-white/40 text-deep',
         primary: 'border-primary/20 border-l-primary bg-primary/20 text-primary',
         accent: 'border-accent/20 border-l-accent bg-accent/20 text-accent',

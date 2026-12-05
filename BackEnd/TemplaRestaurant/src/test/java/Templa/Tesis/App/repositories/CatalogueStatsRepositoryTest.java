@@ -29,6 +29,10 @@ class CatalogueStatsRepositoryTest {
         assertEquals(0, dishes.catalogueStats().getTotal());
         assertEquals(0, dishes.catalogueStats().getAvailable());
         assertEquals(0, dishes.catalogueStats().getUnavailable());
+        assertEquals(0, dishes.catalogueStats().getStarters());
+        assertEquals(0, dishes.catalogueStats().getMains());
+        assertEquals(0, dishes.catalogueStats().getDesserts());
+        assertEquals(0, dishes.catalogueStats().getBeverages());
     }
 
     @Test
@@ -54,7 +58,7 @@ class CatalogueStatsRepositoryTest {
         for (int i = 0; i < 16; i++) {
             PlatoEntity dish = new PlatoEntity();
             dish.setNombre("Dish " + i);
-            dish.setTipoPlato(TipoPlato.PRINCIPAL);
+            dish.setTipoPlato(new TipoPlato[]{TipoPlato.ENTRADA, TipoPlato.PRINCIPAL, TipoPlato.POSTRE, TipoPlato.BEBIDA}[i % 4]);
             dish.setDisponible(i < 10);
             if (i == 15) dish.setFechaBaja(LocalDateTime.now());
             dishes.save(dish);
@@ -63,5 +67,9 @@ class CatalogueStatsRepositoryTest {
         assertEquals(15, stats.getTotal());
         assertEquals(10, stats.getAvailable());
         assertEquals(5, stats.getUnavailable());
+        assertEquals(4, stats.getStarters());
+        assertEquals(4, stats.getMains());
+        assertEquals(4, stats.getDesserts());
+        assertEquals(3, stats.getBeverages());
     }
 }

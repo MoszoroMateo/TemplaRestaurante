@@ -50,6 +50,10 @@ export interface DishStats {
   total: number;
   available: number;
   unavailable: number;
+  starters: number;
+  mains: number;
+  desserts: number;
+  beverages: number;
 }
 
 export type DishStatus = '' | 'DISPONIBLES' | 'NO_DISPONIBLES';

@@ -18,7 +18,11 @@ public interface PlatoRepository extends JpaRepository<PlatoEntity, Integer>, Jp
     @Query("""
         SELECT count(p) AS total,
           coalesce(sum(CASE WHEN p.disponible = true THEN 1 ELSE 0 END), 0) AS available,
-          coalesce(sum(CASE WHEN p.disponible = false THEN 1 ELSE 0 END), 0) AS unavailable
+          coalesce(sum(CASE WHEN p.disponible = false THEN 1 ELSE 0 END), 0) AS unavailable,
+          coalesce(sum(CASE WHEN p.tipoPlato = 'ENTRADA' THEN 1 ELSE 0 END), 0) AS starters,
+          coalesce(sum(CASE WHEN p.tipoPlato = 'PRINCIPAL' THEN 1 ELSE 0 END), 0) AS mains,
+          coalesce(sum(CASE WHEN p.tipoPlato = 'POSTRE' THEN 1 ELSE 0 END), 0) AS desserts,
+          coalesce(sum(CASE WHEN p.tipoPlato = 'BEBIDA' THEN 1 ELSE 0 END), 0) AS beverages
         FROM PlatoEntity p WHERE p.fechaBaja IS NULL
         """)
     Templa.Tesis.App.dtos.DishStatsDTO catalogueStats();
