@@ -1,0 +1,109 @@
+<div class="space-y-5 px-4 pt-3 pb-4 font-body md:space-y-6 md:px-6 md:pb-6 lg:px-8 lg:pb-8">
+  <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <h1 class="font-heading text-2xl font-medium tracking-tight text-deep italic md:text-3xl">
+      Tables
+    </h1>
+    <button
+      type="button"
+      (click)="openEditor()"
+      class="group relative inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-none bg-primary px-7 font-nav text-[11px] font-semibold tracking-[0.15em] text-white uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <span
+        class="absolute inset-0 origin-bottom scale-y-0 bg-primary-hover transition-transform duration-300 ease-out group-hover:scale-y-100 motion-reduce:transition-none"
+        aria-hidden="true"
+      ></span>
+      <svg lucidePlus class="relative z-10 h-4 w-4" aria-hidden="true"></svg>
+      <span class="relative z-10">New Table</span>
+    </button>
+  </header>
+
+  <section
+    aria-label="Filter tables"
+    class="flex flex-wrap items-start justify-between gap-4 border border-muted/10 border-t-2 border-t-primary/30 bg-surface/60 px-5 py-5 shadow-sm"
+  >
+    <app-filter-field label="Search" controlId="mesa-search" class="w-full sm:w-64">
+      <div class="relative">
+        <svg
+          lucideSearch
+          class="pointer-events-none absolute top-3.5 left-3 h-4 w-4 text-muted"
+          aria-hidden="true"
+        ></svg>
+        <input
+          id="mesa-search"
+          type="search"
+          [formControl]="search"
+          placeholder="Table number…"
+          class="h-11 w-full rounded-none border border-muted/20 bg-white/60 pr-3 pl-10 text-sm text-deep outline-none placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary"
+        />
+      </div>
+    </app-filter-field>
+    <app-filter-field label="Status" class="max-w-full">
+      <app-filter-group
+        name="mesa-status"
+        [options]="statusFilters"
+        [selected]="status()"
+        (selectionChange)="changeFilter($event)"
+        class="bg-white/50"
+      />
+    </app-filter-field>
+  </section>
+
+  <div
+    role="status"
+    [class.sr-only]="!feedback()"
+    class="border-l-2 border-accent bg-accent/5 p-4 text-sm text-deep"
+  >
+    {{ feedback() }}
+  </div>
+
+  <section aria-label="Table list" [attr.aria-busy]="loading()">
+    @if (loadError(); as error) {
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-l-2 border-error bg-error/5 p-4 text-sm text-error"
+      >
+        <p role="alert">Could not load tables. {{ error }}</p>
+        <button type="button" class="min-h-10 cursor-pointer underline" (click)="loadPage(0)">
+          Retry
+        </button>
+      </div>
+    } @else {
+      <app-data-table
+        [columns]="columns"
+        [data]="page()?.content ?? []"
+        [badgeMaps]="badgeMaps"
+        trackBy="idMesa"
+        [loading]="loading()"
+        [minLoadingMs]="180"
+        [totalItems]="page()?.totalElements ?? 0"
+        [pageSize]="pageSize"
+        [currentPage]="page()?.number ?? 0"
+        [emptyMessage]="
+          search.value.trim() || status() ? 'No tables match your filters.' : 'No tables yet.'
+        "
+        (pageChange)="loadPage($event)"
+      >
+        <ng-template let-mesa>
+          <button
+            type="button"
+            (click)="openEditor(mesa)"
+            [attr.aria-label]="'Change status for table ' + mesa.numeroMesa"
+            class="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap px-2 text-xs font-medium text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <svg lucidePencil class="h-3.5 w-3.5" aria-hidden="true"></svg>
+            Change status
+          </button>
+        </ng-template>
+      </app-data-table>
+    }
+  </section>
+
+  @if (editor(); as form) {
+    <app-mesa-modal
+      [mesa]="form.mesa"
+      [saving]="saving()"
+      [apiError]="saveError()"
+      (save)="save($event)"
+      (cancel)="editor.set(null)"
+    />
+  }
+</div>

@@ -25,7 +25,7 @@ export const routes: Routes = [
       { path: 'productos', loadChildren: () => import('./features/productos/productos.routes').then(m => m.PRODUCTO_ROUTES) },
       { path: 'platos', loadChildren: () => import('./features/platos/platos.routes').then(m => m.DISH_ROUTES) },
       { path: 'menu', loadChildren: () => import('./features/menus/menus.routes').then(m => m.MENU_ROUTES) },
-      // { path: 'mesas',      component: MesasComponent,      canActivate: [RoleGuard], data: { permission: 'canViewMesas' } },
+      { path: 'mesas', loadChildren: () => import('./features/mesas/mesas.routes').then(m => m.MESA_ROUTES) },
       // { path: 'reservas',   component: ReservasComponent,   canActivate: [RoleGuard], data: { permission: 'canViewReservas' } },
       // { path: 'pedidos',    component: PedidosComponent,    canActivate: [RoleGuard], data: { permission: 'canViewPedidos' } },
       // { path: 'cocina',     component: CocinaComponent,     canActivate: [RoleGuard], data: { permission: 'canViewCocina' } },
